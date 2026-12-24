@@ -32,11 +32,17 @@ window.SHOP_REWARDS=[
  {id:'frame',name:'Frame A4 Eksklusif',cost:500}
 ];
 
-/* Kunci storan khusus edisi Raya */
-const KEYS={bookings:'raya-bookings-v1',member:'raya-member-v1',blocks:'raya-blocks-v1',settings:'raya-settings-v1',theme:'raya-theme-v1',admin:'raya-admin-v1'};
+/* Simpan salinan asal pakej & set studio untuk fungsi Kembali ke asal */
+const DEFAULT_SERVICES=JSON.parse(JSON.stringify(window.SHOP_SERVICES));
+const DEFAULT_STAFF=JSON.parse(JSON.stringify(window.SHOP_STAFF));
 
-/* Tetapan yang disimpan oleh admin (localStorage) menindih nilai di atas */
+/* Kunci storan khusus edisi Raya */
+const KEYS={bookings:'raya-bookings-v1',member:'raya-member-v1',blocks:'raya-blocks-v1',settings:'raya-settings-v1',services:'raya-services-v1',staff:'raya-staff-v1',theme:'raya-theme-v1',admin:'raya-admin-v1'};
+
+/* Tetapan, pakej & set studio yang disimpan oleh admin (localStorage) menindih nilai di atas */
 try{Object.assign(window.SHOP_SETTINGS,JSON.parse(localStorage.getItem(KEYS.settings)||'{}'))}catch(e){}
+try{const savedSvc=JSON.parse(localStorage.getItem(KEYS.services)||'null');if(Array.isArray(savedSvc)&&savedSvc.length){window.SHOP_SERVICES.splice(0,window.SHOP_SERVICES.length,...savedSvc)}}catch(e){}
+try{const savedStf=JSON.parse(localStorage.getItem(KEYS.staff)||'null');if(Array.isArray(savedStf)&&savedStf.length){window.SHOP_STAFF.splice(0,window.SHOP_STAFF.length,...savedStf)}}catch(e){}
 
 /* ================= BK: enjin dikongsi app & admin ================= */
 window.BK=(function(){
@@ -48,6 +54,12 @@ const put=(k,v)=>{MEM[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e
 const del=k=>{delete MEM[k];try{localStorage.removeItem(k)}catch(e){}};
 const bookings=()=>get(KEYS.bookings,[]);
 const saveBookings=l=>put(KEYS.bookings,l);
+function saveServices(l){put(KEYS.services,l);SV.splice(0,SV.length,...JSON.parse(JSON.stringify(l)))}
+function resetServices(){del(KEYS.services);const copy=JSON.parse(JSON.stringify(DEFAULT_SERVICES));SV.splice(0,SV.length,...copy);return copy}
+function reloadServices(){const saved=get(KEYS.services,null);const next=Array.isArray(saved)&&saved.length?saved:DEFAULT_SERVICES;SV.splice(0,SV.length,...JSON.parse(JSON.stringify(next)))}
+function saveStaff(l){put(KEYS.staff,l);STAFF.splice(0,STAFF.length,...JSON.parse(JSON.stringify(l)))}
+function resetStaff(){del(KEYS.staff);const copy=JSON.parse(JSON.stringify(DEFAULT_STAFF));STAFF.splice(0,STAFF.length,...copy);return copy}
+function reloadStaff(){const saved=get(KEYS.staff,null);const next=Array.isArray(saved)&&saved.length?saved:DEFAULT_STAFF;STAFF.splice(0,STAFF.length,...JSON.parse(JSON.stringify(next)))}
 const member=()=>get(KEYS.member,{id:'m1',name:'Aisyah',phone:'012-345 6789',points:0,stamps:0,history:[]});
 
 /* ================= slot engine ================= */
@@ -61,7 +73,7 @@ const stf=id=>STAFF.find(p=>p.id===id);
 const ACTIVE=b=>b.status!=='cancelled'&&b.status!=='noshow';
 const duration=(id,ex)=>{const s=svc(id);return s?s.dur+(ex||[]).reduce((t,e)=>t+((s.extras||[]).find(x=>x.id===e)?.dur||0),0):0};
 const priceOf=(id,ex)=>{const s=svc(id);return s?s.price+(ex||[]).reduce((t,e)=>t+((s.extras||[]).find(x=>x.id===e)?.price||0),0):0};
-const eligible=id=>{const s=svc(id);return STAFF.filter(p=>!s?.staff?.length||s.staff.includes(p.id))};
+const eligible=id=>{const s=svc(id);const active=STAFF.filter(p=>p.active!==false);return active.filter(p=>!s?.staff?.length||s.staff.includes(p.id))};
 function hoursFor(date,p){
   if((SET.holidays||[]).includes(date))return null;
   const dow=parseYMD(date).getDay();
@@ -151,7 +163,7 @@ function seedDemo(force){
   const mk=(i,off,sid,id,start,status,x={})=>{const ex=x.extras||[];const s=svc(id);return Object.assign({id:'RY'+(1000+i),code:genCode(4),memberId:'c'+i,name:names[i%names.length],phone:'01'+(2+i%7)+'-555 '+(1000+i),
     serviceId:id,extras:ex,staffId:sid,date:D(off),start,end:toHHMM(toMin(start)+duration(id,ex)),price:priceOf(id,ex),deposit:s?.deposit||0,pay:'counter',payStatus:'none',status,note:'',source:'app',createdAt:Date.now()},x)};
   const me={memberId:'m1',name:'Aisyah',phone:'012-345 6789'};
-  let ad=1;while(!hoursFor(D(ad),stf('set1')))ad++;
+  let ad=1;while(ad<14&&!hoursFor(D(ad),stf('set1')||STAFF[0]))ad++;
   /* Setiap sesi demo pada hari sama mematuhi jarak 15 minit antara tamat -> mula sesi berikutnya */
   const list=[
     mk(1,openDay(-6,-1),'set1','mini','11:00','done',{...me,extras:['print'],awarded:true}),
@@ -183,7 +195,7 @@ function seedDemo(force){
 function award(b){
   if(b.awarded)return;const m=member();
   if(m.id===b.memberId){const pts=Math.round(b.price*SET.pointsPerRM);m.points+=pts;m.stamps=Math.min((m.stamps||0)+1,SET.stampTarget);
-    (m.history=m.history||[]).unshift({t:Date.now(),label:svc(b.serviceId).name,pts});put(KEYS.member,m)}
+    (m.history=m.history||[]).unshift({t:Date.now(),label:(svc(b.serviceId)?.name||b.serviceName||'Sesi Raya'),pts});put(KEYS.member,m)}
   b.awarded=true;
 }
 
@@ -223,7 +235,7 @@ const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const moneyRM=n=>'RM'+Number(n||0).toFixed(2);
 const fmtDT=ts=>{if(!ts)return'-';const d=new Date(ts);return d.toLocaleDateString('ms-MY',{day:'2-digit',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('ms-MY',{hour:'numeric',minute:'2-digit',hour12:true})};
 function receiptItems(b){
-  const s=svc(b.serviceId),items=[{label:`${s?s.name:b.serviceId} (${s?s.dur:0} min)`,price:s?s.price:b.price}];
+  const s=svc(b.serviceId),items=[{label:`${s?s.name:(b.serviceName||b.serviceId)}${s?` (${s.dur} min)`:''}`,price:s?s.price:b.price}];
   (b.extras||[]).forEach(eid=>{const ex=s?.extras?.find(x=>x.id===eid);if(ex)items.push({label:`Tambahan: ${ex.name}`,price:ex.price})});
   return items;
 }
@@ -248,7 +260,7 @@ function receiptHTML(b){
       <div class="rcp-row"><span>Pelanggan</span><b>${escH(b.name)}</b></div>
       <div class="rcp-row"><span>Telefon</span><b>${escH(b.phone||'-')}</b></div>
       <div class="rcp-row"><span>Kod Tempahan</span><b>#${escH(b.id)} · ${escH(b.code)}</b></div>
-      <div class="rcp-row"><span>Set Studio</span><b>${escH(p?p.name:b.staffId)}</b></div>
+      <div class="rcp-row"><span>Set Studio</span><b>${escH(p?p.name:(b.staffName||b.staffId||'-'))}</b></div>
       <div class="rcp-row"><span>Sesi</span><b>${escH(fmtDay(b.date))}, ${escH(fmtTime(b.start))} – ${escH(fmtTime(b.end))}</b></div>
     </div>
     <div class="rcp-sec">
@@ -275,7 +287,7 @@ function receiptText(b){
     `Tarikh: ${fmtDT(b.completedAt)}`,
     `Pelanggan: ${b.name} (${b.phone||'-'})`,
     `Tempahan: #${b.id} · Kod ${b.code}`,
-    `Set: ${p?p.name:b.staffId}`,
+    `Set: ${p?p.name:(b.staffName||b.staffId||'-')}`,
     `Sesi: ${fmtDay(b.date)}, ${fmtTime(b.start)} – ${fmtTime(b.end)}`,
     '--------------------------------',
     ...items.map(it=>`${it.label}: ${moneyRM(it.price)}`),
@@ -320,7 +332,7 @@ function downloadReceiptPNG(b){
   row('Pelanggan',b.name);
   row('Telefon',b.phone||'-');
   row('Tempahan',`#${b.id} · ${b.code}`);
-  row('Set Studio',p?p.name:b.staffId);
+  row('Set Studio',p?p.name:(b.staffName||b.staffId||'-'));
   row('Sesi',`${fmtDay(b.date)}, ${fmtTime(b.start)} – ${fmtTime(b.end)}`);
   line();
   items.forEach(it=>row(it.label,moneyRM(it.price)));
@@ -351,5 +363,5 @@ function downloadReceiptPNG(b){
   document.body.appendChild(a);a.click();a.remove();
 }
 
-return {KEYS,get,put,del,bookings,saveBookings,member,DAY,pad,toMin,toHHMM,ymd,parseYMD,svc,stf,ACTIVE,duration,priceOf,eligible,hoursFor,busy,freeFor,slots,slotGrid,assign,days,HARI,BULAN,fmtTime,fmtDay,period,startDT,endDT,tierOf,genCode,seedDemo,award,makeQR,parseQR,findBookingByQR,ensureReceipt,receiptHTML,receiptText,downloadReceiptPNG};
+return {KEYS,get,put,del,bookings,saveBookings,saveServices,resetServices,reloadServices,saveStaff,resetStaff,reloadStaff,member,DAY,pad,toMin,toHHMM,ymd,parseYMD,svc,stf,ACTIVE,duration,priceOf,eligible,hoursFor,busy,freeFor,slots,slotGrid,assign,days,HARI,BULAN,fmtTime,fmtDay,period,startDT,endDT,tierOf,genCode,seedDemo,award,makeQR,parseQR,findBookingByQR,ensureReceipt,receiptHTML,receiptText,downloadReceiptPNG};
 })();

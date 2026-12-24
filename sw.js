@@ -1,5 +1,5 @@
 /* Service worker: buka app tanpa internet. Naikkan VERSION setiap kali fail berubah. */
-const VERSION = "studio-raya-v2.1.0";
+const VERSION = "studio-raya-v2.3.0";
 const SHELL = ["./", "index.html", "admin.html", "services.js", "vendor/qrcode.js", "vendor/jsqr.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {

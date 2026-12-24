@@ -353,7 +353,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 
-const {KEYS,get,put,del,bookings,saveBookings,member,DAY,pad,toMin,toHHMM,ymd,parseYMD,svc,stf,ACTIVE,duration,priceOf,eligible,hoursFor,busy,freeFor,slots,slotGrid,assign,days,HARI,BULAN,fmtTime,fmtDay,period,startDT,endDT,tierOf,genCode,seedDemo,award,makeQR,receiptHTML,receiptText,downloadReceiptPNG}=window.BK;
+const {KEYS,get,put,del,bookings,saveBookings,reloadServices,reloadStaff,member,DAY,pad,toMin,toHHMM,ymd,parseYMD,svc,stf,ACTIVE,duration,priceOf,eligible,hoursFor,busy,freeFor,slots,slotGrid,assign,days,HARI,BULAN,fmtTime,fmtDay,period,startDT,endDT,tierOf,genCode,seedDemo,award,makeQR,receiptHTML,receiptText,downloadReceiptPNG}=window.BK;
 
 /* ================= state & ui helpers ================= */
 const S={tab:'home',cat:'Semua',apt:'up',sheet:null};
@@ -371,36 +371,44 @@ const nextBooking=()=>bookings().filter(b=>b.memberId==='m1'&&upcoming(b)).sort(
 const greet=()=>{const h=new Date().getHours();return h<12?'pagi':h<15?'tengah hari':h<19?'petang':'malam'};
 
 /* ================= screens ================= */
-function svCard(s){return `<button class="card sv" data-a="openSvc" data-id="${s.id}">
-  <span class="pic">${ic(s.icon)}</span>
-  <span style="flex:1">${s.tag?`<span class="tag">${s.tag}</span>`:''}<b>${s.name}</b>
-  <span class="meta">${ic('clock')}${s.dur} min · ${s.staff.map(id=>stf(id).name).join(', ')}</span></span>
+function svCard(s){
+  const sets=(s.staff||[]).map(id=>stf(id)).filter(p=>p&&p.active!==false);
+  const setLbl=sets.length?sets.map(p=>p.name).join(', '):STAFF.filter(p=>p.active!==false).map(p=>p.name).join(', ');
+  return `<button class="card sv" data-a="openSvc" data-id="${esc(s.id)}">
+  <span class="pic">${ic(s.icon||'camera')}</span>
+  <span style="flex:1">${s.tag?`<span class="tag">${esc(s.tag)}</span>`:''}<b>${esc(s.name)}</b>
+  <span class="meta">${ic('clock')}${s.dur} min · ${esc(setLbl||'-')}</span></span>
   <span class="price">RM${s.price}</span></button>`}
 
 const R={
 home(){
   const m=member(),nb=nextBooking();
   const last=bookings().filter(b=>b.memberId==='m1'&&b.status==='done').sort((a,b)=>startDT(b)-startDT(a))[0];
-  const ns=nb&&svc(nb.serviceId);
+  const lastSvc=last&&svc(last.serviceId),canRebook=lastSvc&&lastSvc.active!==false;
+  const ns=nb&&svc(nb.serviceId),nsName=nb?(ns?ns.name:(nb.serviceName||nb.serviceId)):'';
+  const pop=SV.filter(s=>s.popular&&s.active!==false);
+  const actSets=STAFF.filter(p=>p.active!==false).length;
   return `<header class="top"><div><span class="muted">Selamat Hari Raya,</span><h1>${esc(m.name)}</h1></div>
     <button class="icbtn" data-a="themes" aria-label="Tukar reka bentuk">${ic('palette')}</button></header>
-  <div class="chips"><span class="chip">${ic('moon')}Sela ${SET.buffer} min / sesi</span><span class="chip">${ic('camera')}3 set studio</span></div>
+  <div class="chips"><span class="chip">${ic('moon')}Sela ${SET.buffer} min / sesi</span><span class="chip">${ic('camera')}${actSets} set studio</span></div>
   ${nb?`<div class="card next"><div class="row sp"><span class="muted sm-t">Sesi Raya seterusnya</span>${badge(nb.status)}</div>
     <div class="when">${fmtDay(nb.date)}, ${fmtTime(nb.start)}</div><div class="muted">${rel(nb)}</div>
-    <div class="row" style="margin-top:14px">${av(stf(nb.staffId))}<div style="flex:1"><b>${ns.name}${nb.extras.length?' + '+nb.extras.length+' tambahan':''}</b><div class="muted sm-t">${stf(nb.staffId).name} · ${duration(nb.serviceId,nb.extras)} min (+${SET.buffer}m sela)</div></div></div>
+    <div class="row" style="margin-top:14px">${av(stf(nb.staffId))}<div style="flex:1"><b>${esc(nsName)}${(nb.extras||[]).length?' + '+nb.extras.length+' tambahan':''}</b><div class="muted sm-t">${esc(stf(nb.staffId)?.name||nb.staffName||nb.staffId||'-')} · ${duration(nb.serviceId,nb.extras)||Math.max(0,toMin(nb.end)-toMin(nb.start))} min (+${SET.buffer}m sela)</div></div></div>
     <div class="gap"><button class="btn ghost sm" data-a="showB" data-id="${nb.id}">Lihat</button><button class="btn ghost sm" data-a="resched" data-id="${nb.id}">Tunda</button></div></div>`
   :`<div class="card next empty">${ic('cal')}<p>Belum ada tempahan sesi. Pilih pakej & masa Raya anda.</p></div>`}
   <button class="btn big" data-a="go" data-id="services">${ic('cal')}Tempah Slot Raya</button>
-  ${last?`<button class="card sv" data-a="rebook" data-id="${last.id}" style="margin-top:12px"><span class="pic">${ic(svc(last.serviceId).icon)}</span><span style="flex:1"><span class="muted sm-t">Tempah semula</span><b>${svc(last.serviceId).name}</b></span><span class="price">RM${last.price}</span></button>`:''}
-  <h2>Pakej Raya popular</h2><div class="list">${SV.filter(s=>s.popular).map(svCard).join('')}</div>`;
+  ${canRebook?`<button class="card sv" data-a="rebook" data-id="${last.id}" style="margin-top:12px"><span class="pic">${ic(lastSvc.icon||'camera')}</span><span style="flex:1"><span class="muted sm-t">Tempah semula</span><b>${esc(lastSvc.name)}</b></span><span class="price">RM${last.price}</span></button>`:''}
+  <h2>Pakej Raya popular</h2><div class="list">${pop.length?pop.map(svCard).join(''):'<div class="empty">Tiada pakej popular buat masa ini.</div>'}</div>`;
 },
 services(){
-  const cats=['Semua',...new Set(SV.map(s=>s.cat))];
-  const list=SV.filter(s=>S.cat==='Semua'||s.cat===S.cat);
+  const activeSV=SV.filter(s=>s.active!==false);
+  const cats=['Semua',...new Set(activeSV.map(s=>s.cat))];
+  if(!cats.includes(S.cat))S.cat='Semua';
+  const list=activeSV.filter(s=>S.cat==='Semua'||s.cat===S.cat);
   return `<header class="top"><h1>Pakej Raya</h1><button class="icbtn" data-a="themes" aria-label="Tukar reka bentuk">${ic('palette')}</button></header>
-  <div class="cats">${cats.map(c=>`<button class="cat ${c===S.cat?'on':''}" data-a="cat" data-id="${c}">${c}</button>`).join('')}</div>
+  <div class="cats">${cats.map(c=>`<button class="cat ${c===S.cat?'on':''}" data-a="cat" data-id="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   <div class="note" style="margin:0 0 12px">Setiap tempahan disertakan <b>jarak ${SET.buffer} minit</b> sebelum sesi seterusnya untuk kemas & set lampu.</div>
-  <div class="list">${list.map(svCard).join('')}</div>`;
+  <div class="list">${list.length?list.map(svCard).join(''):'<div class="empty">Tiada pakej aktif dalam kategori ini.</div>'}</div>`;
 },
 appts(){
   const all=bookings().filter(b=>b.memberId==='m1');
@@ -408,10 +416,10 @@ appts(){
   const list=S.apt==='up'?up:past;
   return `<header class="top"><h1>Temujanji</h1></header>
   <div class="tabs"><button class="${S.apt==='up'?'on':''}" data-a="apt" data-id="up">Akan datang (${up.length})</button><button class="${S.apt==='past'?'on':''}" data-a="apt" data-id="past">Lepas (${past.length})</button></div>
-  <div class="list">${list.length?list.map(b=>`<button class="card ap" data-a="showB" data-id="${b.id}" style="--c:${STAT[b.status][1]}"><span class="stripe"></span>
-    <span class="bd"><span class="row sp"><b>${svc(b.serviceId).name}</b>${badge(b.status)}</span>
-    <span class="meta">${ic('cal')}${fmtDay(b.date)}, ${fmtTime(b.start)} · ${stf(b.staffId).name}</span>
-    ${b.payStatus==='pending'?'<span class="meta">Bukti DuitNow menunggu semakan</span>':''}</span></button>`).join('')
+  <div class="list">${list.length?list.map(b=>{const bs=svc(b.serviceId);return `<button class="card ap" data-a="showB" data-id="${b.id}" style="--c:${STAT[b.status][1]}"><span class="stripe"></span>
+    <span class="bd"><span class="row sp"><b>${esc(bs?bs.name:(b.serviceName||b.serviceId))}</b>${badge(b.status)}</span>
+    <span class="meta">${ic('cal')}${fmtDay(b.date)}, ${fmtTime(b.start)} · ${esc(stf(b.staffId)?.name||b.staffName||b.staffId||'-')}</span>
+    ${b.payStatus==='pending'?'<span class="meta">Bukti DuitNow menunggu semakan</span>':''}</span></button>`}).join('')
   :`<div class="empty">${S.apt==='up'?'Tiada temujanji akan datang.':'Belum ada sejarah.'}</div>`}</div>`;
 },
 profile(){
@@ -438,19 +446,23 @@ const closeBtn=`<button class="icbtn" data-a="close" aria-label="Tutup">${ic('x'
 
 const SH={
 svc(){
-  const s=svc(draft.serviceId),p=priceOf(s.id,draft.extras),d=duration(s.id,draft.extras);
-  return sh(`<b>${s.cat}</b>${closeBtn}`,
-  `<div class="hero"><span class="pic">${ic(s.icon)}</span><div><b style="font-size:22px">${s.name}</b><div class="meta">${ic('clock')}${s.dur} min · RM${s.price}${s.deposit?` · deposit RM${s.deposit}`:''}</div></div></div>
-   <p class="muted" style="margin:0 0 6px">${s.desc}</p>
-   ${s.extras.length?`<div class="per">Pilihan tambahan</div>${s.extras.map(e=>`<button class="opt ${draft.extras.includes(e.id)?'on':''}" data-a="tx" data-id="${e.id}"><span class="bx">${ic('check')}</span><span>${e.name}<br><small class="muted">+${e.dur} min</small></span><b>+RM${e.price}</b></button>`).join('')}`:''}`,
+  const s=svc(draft.serviceId);if(!s||s.active===false)return sh(`<b>Pakej</b>${closeBtn}`,'<div class="empty">Pakej ini tidak lagi tersedia.</div>','<button class="btn" data-a="close">Tutup</button>');
+  const p=priceOf(s.id,draft.extras),d=duration(s.id,draft.extras),exList=s.extras||[];
+  return sh(`<b>${esc(s.cat)}</b>${closeBtn}`,
+  `<div class="hero"><span class="pic">${ic(s.icon||'camera')}</span><div><b style="font-size:22px">${esc(s.name)}</b><div class="meta">${ic('clock')}${s.dur} min · RM${s.price}${s.deposit?` · deposit RM${s.deposit}`:''}</div></div></div>
+   <p class="muted" style="margin:0 0 6px">${esc(s.desc)}</p>
+   ${exList.length?`<div class="per">Pilihan tambahan</div>${exList.map(e=>`<button class="opt ${draft.extras.includes(e.id)?'on':''}" data-a="tx" data-id="${esc(e.id)}"><span class="bx">${ic('check')}</span><span>${esc(e.name)}<br><small class="muted">+${e.dur} min</small></span><b>+RM${e.price}</b></button>`).join('')}`:''}`,
   `<div class="sum"><span>Jumlah · ${d} min (+${SET.buffer}m sela)</span><b>RM${p.toFixed(2)}</b></div><button class="btn" data-a="toBook">Pilih set & masa →</button>`);
 },
 book(){
-  const s=svc(draft.serviceId),st=draft.step,titles=['Pilih set studio','Pilih tarikh','Pilih masa',draft.resId?'Sahkan masa baharu':'Sahkan tempahan'];
+  const s=svc(draft.serviceId);if(!s)return sh(`<b>Tempahan</b>${closeBtn}`,'<div class="empty">Pakej ini tidak lagi tersedia.</div>','<button class="btn" data-a="close">Tutup</button>');
+  const st=draft.step,titles=['Pilih set studio','Pilih tarikh','Pilih masa',draft.resId?'Sahkan masa baharu':'Sahkan tempahan'];
   let body='';
   if(st===1){
-    body=(SET.anyStaff?`<button class="opt ${draft.staffId==='any'?'on':''}" data-a="pStaff" data-id="any"><span class="av" style="background:var(--brand);color:var(--on)">${ic('camera')}</span><span><b>Mana-mana set kosong</b><br><small class="muted">Kami pilih set studio paling pantas</small></span></button>`:'')
-    +eligible(s.id).map(p=>`<button class="opt ${draft.staffId===p.id?'on':''}" data-a="pStaff" data-id="${p.id}">${av(p)}<span><b>${p.name}</b><br><small class="muted">${p.role}${p.off.length?' · cuti '+p.off.map(d=>HARI[d]).join(', '):''}</small></span></button>`).join('');
+    const elig=eligible(s.id);
+    if(draft.staffId!=='any'&&!elig.some(p=>p.id===draft.staffId))draft.staffId=SET.anyStaff?'any':(elig[0]?.id||'');
+    body=elig.length?((SET.anyStaff?`<button class="opt ${draft.staffId==='any'?'on':''}" data-a="pStaff" data-id="any"><span class="av" style="background:var(--brand);color:var(--on)">${ic('camera')}</span><span><b>Mana-mana set kosong</b><br><small class="muted">Kami pilih set studio paling pantas</small></span></button>`:'')
+    +elig.map(p=>`<button class="opt ${draft.staffId===p.id?'on':''}" data-a="pStaff" data-id="${esc(p.id)}">${av(p)}<span><b>${esc(p.name)}</b><br><small class="muted">${esc(p.role||'')}${(p.off||[]).length?' · cuti '+p.off.map(d=>HARI[d]).join(', '):''}</small></span></button>`).join('')):'<div class="empty">Tiada set studio aktif untuk pakej ini buat masa ini.</div>';
   }else if(st===2){
     const ds=days(s.id,draft.extras,draft.staffId,draft.resId);
     if(!draft.date||!ds.some(d=>d.date===draft.date&&(d.state==='ok'||d.state==='few')))draft.date=(ds.find(d=>d.state==='ok'||d.state==='few')||{}).date||null;
@@ -473,9 +485,9 @@ book(){
     body=`<div class="note" style="margin-top:0">${fmtDay(draft.date)} · ${duration(s.id,draft.extras)} min sesi · <b>sela ${SET.buffer} min</b> sebelum sesi seterusnya</div>`+body;
   }else{
     const p=priceOf(s.id,draft.extras),dep=s.deposit||0,end=toHHMM(toMin(draft.start)+duration(s.id,draft.extras)),nextFree=toHHMM(toMin(end)+SET.buffer);
-    const who=draft.staffId==='any'?'Set studio yang bebas':stf(draft.staffId).name;
-    body=`<div class="card"><div class="kv"><span>Pakej</span><b>${s.name}</b>
-      ${draft.extras.length?`<span>Tambahan</span><b>${draft.extras.map(e=>s.extras.find(x=>x.id===e).name).join(', ')}</b>`:''}
+    const who=draft.staffId==='any'?'Set studio yang bebas':esc(stf(draft.staffId)?.name||draft.staffId||'-');
+    body=`<div class="card"><div class="kv"><span>Pakej</span><b>${esc(s.name)}</b>
+      ${draft.extras.length?`<span>Tambahan</span><b>${draft.extras.map(e=>esc(s.extras?.find(x=>x.id===e)?.name||e)).join(', ')}</b>`:''}
       <span>Set Studio</span><b>${who}</b><span>Tarikh</span><b>${fmtDay(draft.date)}</b><span>Masa Sesi</span><b>${fmtTime(draft.start)} – ${fmtTime(end)}</b>
       <span>Sela kemas</span><b>${SET.buffer} min (slot seterusnya ${fmtTime(nextFree)})</b>
       <span>Harga</span><b>RM${p.toFixed(2)}</b>${dep?`<span>Deposit</span><b>RM${dep.toFixed(2)}</b>`:''}</div></div>`;
@@ -498,31 +510,33 @@ book(){
     <button class="btn" id="bkNext" data-a="bNext" ${canNext()?'':'disabled'}>${st<4?'Seterusnya':draft.resId?'Simpan masa baharu':'Sahkan tempahan'}</button></div>`;
 },
 success(){
-  const b=bookings().find(x=>x.id===S.sheet.id),s=svc(b.serviceId);
+  const b=bookings().find(x=>x.id===S.sheet.id);if(!b)return sh(`<b>Tempahan</b>${closeBtn}`,'<div class="empty">Rekod tidak dijumpai.</div>','');
+  const s=svc(b.serviceId),sName=s?s.name:(b.serviceName||b.serviceId);
   return sh(`<b></b>${closeBtn}`,`<div class="center"><div class="okmark">${ic('check')}</div>
     <h1 style="font-size:28px">${b.status==='pending'?'Menunggu semakan bayaran':'Tempahan diterima!'}</h1>
-    <p class="muted">${s.name} · ${fmtDay(b.date)}, ${fmtTime(b.start)} · ${stf(b.staffId).name}</p>
+    <p class="muted">${esc(sName)} · ${fmtDay(b.date)}, ${fmtTime(b.start)} · ${esc(stf(b.staffId)?.name||b.staffName||b.staffId||'-')}</p>
     <div class="qrbox">${qr('RY:'+b.id+':'+b.code)}<small class="muted">Tunjuk QR ini kepada admin studio untuk pengesahan kehadiran</small><div class="code">${b.code}</div></div></div>`,
     `<div class="gap" style="margin:0 0 10px">${waLink(b)}<button class="btn ghost" data-a="copyB" data-id="${b.id}">Salin butiran</button></div><button class="btn" data-a="close">Selesai</button>`);
 },
 detail(){
-  const b=bookings().find(x=>x.id===S.sheet.id),s=svc(b.serviceId),up=upcoming(b);
+  const b=bookings().find(x=>x.id===S.sheet.id);if(!b)return sh(`<b>Tempahan</b>${closeBtn}`,'<div class="empty">Rekod tidak dijumpai.</div>','');
+  const s=svc(b.serviceId),sName=s?s.name:(b.serviceName||b.serviceId),canRebook=s&&s.active!==false,up=upcoming(b);
   const late=(startDT(b)-Date.now())/36e5<SET.cancelHours;
   if(S.sheet.confirm)return sh(`<b>Batal temujanji?</b>${closeBtn}`,
-    `<p>${s.name}, ${fmtDay(b.date)} ${fmtTime(b.start)}.</p>${late?`<div class="note warn">Kurang ${SET.cancelHours} jam lagi. ${b.deposit?`Deposit RM${b.deposit} tidak dikembalikan.`:'Pembatalan lewat dicatat dalam akaun anda.'}</div>`:'<div class="note">Pembatalan ini percuma.</div>'}`,
+    `<p>${esc(sName)}, ${fmtDay(b.date)} ${fmtTime(b.start)}.</p>${late?`<div class="note warn">Kurang ${SET.cancelHours} jam lagi. ${b.deposit?`Deposit RM${b.deposit} tidak dikembalikan.`:'Pembatalan lewat dicatat dalam akaun anda.'}</div>`:'<div class="note">Pembatalan ini percuma.</div>'}`,
     `<div class="gap" style="margin:0"><button class="btn ghost" data-a="noCancel">Tidak</button><button class="btn" data-a="doCancel" data-id="${b.id}" style="background:#DC2626;color:#fff">Ya, batal</button></div>`);
-  return sh(`<b>${s.name}</b>${closeBtn}`,
+  return sh(`<b>${esc(sName)}</b>${closeBtn}`,
    `<div class="row sp" style="margin-bottom:12px">${badge(b.status)}<span class="muted sm-t">#${b.id}</span></div>
-    <div class="card"><div class="kv">${b.extras.length?`<span>Tambahan</span><b>${b.extras.map(e=>s.extras.find(x=>x.id===e).name).join(', ')}</b>`:''}
-    <span>Set Studio</span><b>${stf(b.staffId).name}</b><span>Tarikh</span><b>${fmtDay(b.date)}</b><span>Masa</span><b>${fmtTime(b.start)} – ${fmtTime(b.end)}</b>
+    <div class="card"><div class="kv">${(b.extras||[]).length?`<span>Tambahan</span><b>${b.extras.map(e=>esc(s?.extras?.find(x=>x.id===e)?.name||e)).join(', ')}</b>`:''}
+    <span>Set Studio</span><b>${esc(stf(b.staffId)?.name||b.staffName||b.staffId||'-')}</b><span>Tarikh</span><b>${fmtDay(b.date)}</b><span>Masa</span><b>${fmtTime(b.start)} – ${fmtTime(b.end)}</b>
     <span>Harga</span><b>RM${b.price.toFixed(2)}</b>${b.deposit?`<span>Deposit</span><b>RM${b.deposit}</b>`:''}
     <span>Bayaran</span><b>${b.pay==='duitnow'?'DuitNow'+(b.payStatus==='pending'?' (menunggu semakan)':b.payStatus==='verified'?' (disahkan)':''):'Di studio'}</b>
     ${b.note?`<span>Nota</span><b>${esc(b.note)}</b>`:''}</div></div>
     ${up?`<div class="qrbox">${qr('RY:'+b.id+':'+b.code)}<small class="muted">Tunjuk QR ini kepada admin untuk pengesahan kehadiran</small><div class="code">${b.code}</div></div>
     <div class="note">Studio Raya Edition, Seksyen 7, Shah Alam · 03-5510 2026</div>`:''}`,
    up?`<div class="gap" style="margin:0 0 10px"><button class="btn ghost" data-a="resched" data-id="${b.id}">Tunda</button><button class="btn ghost" data-a="askCancel">Batal</button></div>${waLink(b)}`
-     :b.status==='done'?`<div class="gap" style="margin:0 0 10px"><button class="btn" data-a="viewRcp" data-id="${b.id}">Lihat Resit</button><button class="btn ghost" data-a="rebook" data-id="${b.id}">Tempah semula</button></div>`
-     :`<button class="btn" data-a="rebook" data-id="${b.id}">Tempah semula</button>`);
+     :b.status==='done'?`<div class="gap" style="margin:0 0 10px"><button class="btn" data-a="viewRcp" data-id="${b.id}">Lihat Resit</button>${canRebook?`<button class="btn ghost" data-a="rebook" data-id="${b.id}">Tempah semula</button>`:''}</div>`
+     :canRebook?`<button class="btn" data-a="rebook" data-id="${b.id}">Tempah semula</button>`:`<button class="btn" data-a="close">Tutup</button>`);
 },
 receipt(){
   const b=bookings().find(x=>x.id===S.sheet.id);if(!b)return sh(`<b>Resit</b>${closeBtn}`,'<div class="empty">Rekod tidak dijumpai.</div>','');
@@ -530,7 +544,7 @@ receipt(){
     `<div class="gap" style="margin:0 0 10px"><button class="btn" data-a="printRcp">Cetak / PDF</button><button class="btn ghost" data-a="dlRcp" data-id="${b.id}">Muat Turun</button></div><button class="btn ghost" data-a="copyRcp" data-id="${b.id}">Salin teks resit</button>`);
 },
 themes(){return sh(`<b>Reka bentuk app</b>${closeBtn}`,themeGrid(),'')}};
-function waLink(b){const s=svc(b.serviceId),t=`Tempahan Studio Raya Edition\n${s.name}\n${fmtDay(b.date)}, ${fmtTime(b.start)} (${stf(b.staffId).name})\nKod: ${b.code}`;
+function waLink(b){const s=svc(b.serviceId),sName=s?s.name:(b.serviceName||b.serviceId),t=`Tempahan Studio Raya Edition\n${sName}\n${fmtDay(b.date)}, ${fmtTime(b.start)} (${stf(b.staffId)?.name||b.staffName||b.staffId||'-'})\nKod: ${b.code}`;
   return `<a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">WhatsApp</a>`}
 
 function canNext(){if(!draft)return false;const st=draft.step;
@@ -576,7 +590,7 @@ function saveBooking(){
   const end=toHHMM(toMin(draft.start)+duration(draft.serviceId,draft.extras)),all=bookings();
   if(draft.resId){const b=all.find(x=>x.id===draft.resId);Object.assign(b,{date:draft.date,start:draft.start,end,staffId});saveBookings(all);toast('Sesi ditunda ke '+fmtDay(b.date)+', '+fmtTime(b.start));openSheet('detail',{id:b.id});render();return}
   const s=svc(draft.serviceId),m=member();
-  const b={id:'RY'+Date.now().toString().slice(-6),code:genCode(4),memberId:'m1',name:draft.name.trim(),phone:draft.phone.trim(),serviceId:s.id,extras:draft.extras,staffId,date:draft.date,start:draft.start,end,
+  const b={id:'RY'+Date.now().toString().slice(-6),code:genCode(4),memberId:'m1',name:draft.name.trim(),phone:draft.phone.trim(),serviceId:s.id,serviceName:s.name,extras:draft.extras,staffId,staffName:stf(staffId)?.name||staffId,date:draft.date,start:draft.start,end,
     price:priceOf(s.id,draft.extras),deposit:s.deposit||0,pay:draft.pay,payStatus:draft.pay==='duitnow'?'pending':'none',status:draft.pay==='duitnow'?'pending':'confirmed',note:draft.note.trim(),source:'app',createdAt:Date.now()};
   all.push(b);saveBookings(all);
   if(!m.phone){m.phone=b.phone;put(KEYS.member,m)}
@@ -605,12 +619,12 @@ document.addEventListener('click',e=>{
     case'bBack':if(draft.step>1){draft.step--;renderSheet('b')}else if(draft.resId){openSheet('detail',{id:draft.resId})}else openSheet('svc');break;
     case'showB':openSheet('detail',{id});break;
     case'resched':reschedule(id);break;
-    case'rebook':{const b=bookings().find(x=>x.id===id);openService(b.serviceId,[...b.extras]);break}
+    case'rebook':{const b=bookings().find(x=>x.id===id);const rs=b&&svc(b.serviceId);if(!rs||rs.active===false){toast('Pakej ini tidak lagi tersedia');break}openService(b.serviceId,(b.extras||[]).filter(eid=>(rs.extras||[]).some(x=>x.id===eid)));break}
     case'askCancel':S.sheet.confirm=true;renderSheet();break;
     case'noCancel':S.sheet.confirm=false;renderSheet();break;
     case'doCancel':{const all=bookings(),b=all.find(x=>x.id===id);b.status='cancelled';saveBookings(all);S.sheet.confirm=false;renderSheet();render();toast('Tempahan dibatalkan');break}
-    case'copyB':{const b=bookings().find(x=>x.id===id),s=svc(b.serviceId);
-      navigator.clipboard.writeText(`Tempahan Studio Raya Edition: ${s.name}, ${fmtDay(b.date)} ${fmtTime(b.start)} (${stf(b.staffId).name}), kod ${b.code}`).then(()=>toast('Butiran disalin'),()=>toast('Tidak dapat menyalin di sini'));break}
+    case'copyB':{const b=bookings().find(x=>x.id===id),s=svc(b.serviceId),sName=s?s.name:(b.serviceName||b.serviceId);
+      navigator.clipboard.writeText(`Tempahan Studio Raya Edition: ${sName}, ${fmtDay(b.date)} ${fmtTime(b.start)} (${stf(b.staffId)?.name||b.staffName||b.staffId||'-'}), kod ${b.code}`).then(()=>toast('Butiran disalin'),()=>toast('Tidak dapat menyalin di sini'));break}
     case'viewRcp':openSheet('receipt',{id});break;
     case'printRcp':window.print();break;
     case'dlRcp':{const b=bookings().find(x=>x.id===id);if(b){downloadReceiptPNG(b);toast('Resit PNG dimuat turun')}break}
@@ -625,7 +639,7 @@ document.addEventListener('input',e=>{if(!draft)return;const k={fName:'name',fPh
 document.addEventListener('change',e=>{if(e.target.id==='fProof'&&e.target.files[0]){draft.proofName=e.target.files[0].name;renderSheet()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)closeSheet()});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(THEMES.some(t=>t.id===h))applyTheme(h)});
-window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('raya-')){render();renderSheet()}});
+window.addEventListener('storage',e=>{if(!e.key||!e.key.startsWith('raya-'))return;if(e.key===KEYS.services)reloadServices();if(e.key===KEYS.staff)reloadStaff();render();renderSheet()});
 
 /* ================= start ================= */
 seedDemo(false);
