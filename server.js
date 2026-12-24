@@ -25,6 +25,14 @@ app.get('/services.js', (_req, res) => {
   res.sendFile(path.join(__dirname, 'services.js'));
 });
 
+app.get('/vendor/qrcode.js', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'node_modules', 'qrcode-generator', 'dist', 'qrcode.js'));
+});
+
+app.get('/vendor/jsqr.js', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'node_modules', 'jsqr', 'dist', 'jsQR.js'));
+});
+
 app.use('/icons', express.static(path.join(__dirname, 'icons'), { dotfiles: 'ignore' }));
 
 app.get(['/', '/index.html'], (_req, res) => {

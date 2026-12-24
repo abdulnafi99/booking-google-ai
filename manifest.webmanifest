@@ -1,12 +1,12 @@
 {
-  "name": "Studio Demo",
-  "short_name": "Studio",
-  "description": "Tempah temujanji salun, barber & spa",
+  "name": "Studio Raya Edition",
+  "short_name": "Studio Raya",
+  "description": "Tempah slot bergambar Studio Raya Edition dengan sela 15 minit antara sesi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a1c33",
-  "theme_color": "#0a1c33",
+  "background_color": "#062c22",
+  "theme_color": "#062c22",
   "lang": "ms",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

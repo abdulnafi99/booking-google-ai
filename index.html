@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Demo — Booking</title>
-<meta name="theme-color" content="#0a1c33">
+<title>Studio Raya Edition — Tempahan Sesi</title>
+<meta name="theme-color" content="#062c22">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Studio">
+<meta name="apple-mobile-web-app-title" content="Studio Raya">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -31,6 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 [data-style=clay]{--font:'Nunito',system-ui,sans-serif;--r:26px;--line:transparent}
 [data-style=clean]{--font:'DM Sans',system-ui,sans-serif;--r:14px}
 
+[data-skin=raya]{--bgimg:radial-gradient(60% 38% at 15% 6%,#10b98166,transparent 70%),radial-gradient(48% 36% at 92% 28%,#f5c45144,transparent 70%),radial-gradient(75% 48% at 45% 100%,#065f4699,transparent 72%),#062c22;--ink:#f7f5eb;--muted:#bdd6cc;--brand:#f5c451;--on:#072a20;--sheet:rgba(7,42,32,.86)}
 [data-skin=frost]{--bgimg:radial-gradient(55% 35% at 12% 8%,#38bdf8b0,transparent 70%),radial-gradient(45% 35% at 95% 35%,#a5f3fc80,transparent 70%),radial-gradient(70% 45% at 40% 100%,#6366f190,transparent 70%),#0a1c33;--ink:#f1f8ff;--muted:#b6cbe0;--brand:#7dd3fc;--on:#05213a;--sheet:rgba(14,34,60,.78)}
 [data-skin=aurora]{--bgimg:radial-gradient(55% 35% at 85% 6%,#22d3eea0,transparent 70%),radial-gradient(50% 40% at 5% 45%,#34d39980,transparent 70%),radial-gradient(70% 45% at 70% 100%,#8b5cf690,transparent 70%),#0b0a22;--ink:#f2fffb;--muted:#b4c9d4;--brand:#5eead4;--on:#03231d;--sheet:rgba(16,18,44,.8)}
 [data-skin=rose]{--bgimg:radial-gradient(55% 35% at 15% 10%,#fb7185b0,transparent 70%),radial-gradient(45% 35% at 95% 40%,#fbbf2470,transparent 70%),radial-gradient(70% 45% at 30% 100%,#be123c90,transparent 70%),#250913;--ink:#fff3f5;--muted:#e9bcc6;--brand:#fecdd3;--on:#4c0519;--sheet:rgba(52,14,28,.8)}
@@ -171,18 +172,21 @@ small,.sm-t{font-size:13px}
 .slot small{font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
 .slot.last small{background:#F59E0B;color:#fff}
 .slot.on.last small{background:var(--on);color:var(--brand)}
-.slot.booked,.slot.rest,.slot.tight{cursor:not-allowed;color:var(--muted);box-shadow:none!important;border-style:dashed;
+.slot.booked,.slot.rest,.slot.gap,.slot.tight{cursor:not-allowed;color:var(--muted);box-shadow:none!important;border-style:dashed;
   background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--muted) 14%,transparent) 7px 14px),var(--field)}
-.slot.booked s,.slot.rest s,.slot.tight s{text-decoration-thickness:1.5px;opacity:.75}
+.slot.booked s,.slot.rest s,.slot.gap s,.slot.tight s{text-decoration-thickness:1.5px;opacity:.75}
 .slot.booked small{background:color-mix(in srgb,#EF4444 85%,transparent);color:#fff}
+.slot.gap{border-color:color-mix(in srgb,#F59E0B 60%,var(--line));background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,#F59E0B 16%,transparent) 7px 14px),var(--field)}
+.slot.gap small{background:color-mix(in srgb,#D97706 88%,transparent);color:#fff}
 .slot.rest small,.slot.tight small{background:color-mix(in srgb,var(--muted) 30%,transparent);color:var(--ink)}
 .slot.tight{background:var(--field);border-style:dotted}
-[data-style=clay] .slot.booked,[data-style=clay] .slot.rest,[data-style=clay] .slot.tight{border:1px dashed var(--sh)}
-[data-skin=white] .slot.booked,[data-skin=white] .slot.rest,[data-skin=white] .slot.tight{border:2px dashed var(--muted)}
-.slot-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:12px 0 0}
+[data-style=clay] .slot.booked,[data-style=clay] .slot.rest,[data-style=clay] .slot.gap,[data-style=clay] .slot.tight{border:1px dashed var(--sh)}
+[data-skin=white] .slot.booked,[data-skin=white] .slot.rest,[data-skin=white] .slot.gap,[data-skin=white] .slot.tight{border:2px dashed var(--muted)}
+.slot-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:12px 0 0}
 .slot-legend span{display:inline-flex;align-items:center;gap:6px}
 .lg{width:16px;height:16px;border-radius:5px;background:var(--field);border:1px solid var(--line)}
 .lg.bk{border-style:dashed;background:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,var(--muted) 30%,transparent) 3px 6px),var(--field)}
+.lg.gp{border-style:dashed;border-color:#D97706;background:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,#F59E0B 30%,transparent) 3px 6px),var(--field)}
 .per{font-size:14px;font-weight:700;color:var(--muted);margin:16px 0 8px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
 .kv span{color:var(--muted)}
@@ -205,7 +209,7 @@ small,.sm-t{font-size:13px}
 .ap .stripe{width:5px;border-radius:9px;background:var(--c);flex:none}
 .ap .bd{flex:1}
 .badge{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--c);color:#fff;white-space:nowrap}
-.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
 .stamp{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line);color:var(--muted)}
 [data-style=clay] .stamp{border:0;box-shadow:inset 3px 3px 6px var(--sh),inset -3px -3px 6px rgba(255,255,255,.9)}
 .stamp.on{background:var(--brand);color:var(--on);border:0;box-shadow:none}
@@ -225,7 +229,7 @@ small,.sm-t{font-size:13px}
 .tcard small{color:var(--muted)}
 
 /* ---------- nav ---------- */
-.nav{position:absolute;left:calc(12px + var(--sal));right:calc(12px + var(--sar));bottom:calc(10px + var(--sab));z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:var(--nav-h);padding:6px;border-radius:26px;background:var(--surface);border:1px solid var(--line)}
+.nav{position:absolute;left:calc(12px + var(--sal));right:calc(12px + var(--sar));bottom:calc(10px + var(--sab));z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:var(--nav-h);padding:6px;border-radius:26px;background:var(--surface);border:1px solid var(--line)}
 .nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:100%;padding:0 2px;border-radius:20px;font-size:11px;font-weight:700;color:var(--muted)}
 .nav button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
 .nav button.on{color:var(--brand)}
@@ -237,7 +241,7 @@ small,.sm-t{font-size:13px}
 
 /* ---------- splash / toast / confetti ---------- */
 #splash{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:var(--bgimg);transition:opacity .5s .1s}
-#splash span{transition:transform .6s cubic-bezier(.5,0,.2,1);font-size:56px;font-weight:800;letter-spacing:-.03em;color:var(--ink);clip-path:inset(0 72% 0 0);animation:rev 1s .25s cubic-bezier(.6,0,.2,1) forwards}
+#splash span{transition:transform .6s cubic-bezier(.5,0,.2,1);font-size:clamp(36px,10vw,46px);font-weight:800;letter-spacing:-.03em;color:var(--ink);clip-path:inset(0 72% 0 0);animation:rev 1s .25s cubic-bezier(.6,0,.2,1) forwards;white-space:nowrap}
 @keyframes rev{to{clip-path:inset(0 0 0 0)}}
 #splash.out{opacity:0;pointer-events:none}#splash.out span{transform:scale(1.35)}
 #toast{position:absolute;left:50%;top:calc(12px + var(--sat));z-index:60;transform:translate(-50%,-200%);transition:transform .5s cubic-bezier(.3,1.4,.5,1),visibility .5s;visibility:hidden;background:var(--ink);color:var(--bg,#111);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;max-width:90%;text-align:center}
@@ -274,7 +278,7 @@ button:active:not([disabled]),.btn:active{transform:scale(.96)}
 @keyframes okIn{from{transform:scale(.3);opacity:0}}
 @keyframes draw{to{stroke-dashoffset:0}}
 .qrbox{animation:fade .5s .2s both}
-.nav .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/5);border-radius:20px;background:color-mix(in srgb,var(--brand) 16%,transparent);transition:transform .5s cubic-bezier(.3,1.3,.45,1);pointer-events:none}
+.nav .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:20px;background:color-mix(in srgb,var(--brand) 16%,transparent);transition:transform .5s cubic-bezier(.3,1.3,.45,1);pointer-events:none}
 [data-style=glass] .nav .ind{background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 [data-style=clay] .nav .ind{background:transparent;box-shadow:inset 3px 3px 7px var(--sh),inset -3px -3px 7px rgba(255,255,255,.9)}
 [data-style=clean] .nav .ind{top:0;bottom:auto;height:3px;border-radius:0 0 3px 3px;background:var(--brand)}
@@ -283,28 +287,54 @@ button:active:not([disabled]),.btn:active{transform:scale(.96)}
 .nav button.on .i{transform:translateY(-2px) scale(1.12)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#splash span{clip-path:none}}
+/* ---------- receipt ---------- */
+.rcp{background:#fff;color:#111827;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;font:14px/1.45 'DM Sans',system-ui,sans-serif}
+.rcp-hd{background:#062c22;color:#fff;padding:18px 16px;text-align:center}
+.rcp-brand{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.rcp-tag{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:#f5c451;color:#062c22;font-size:11px;font-weight:800;letter-spacing:.06em}
+.rcp-sub{font-size:12px;color:#bdd6cc;margin-top:6px}
+.rcp-meta,.rcp-sec,.rcp-tot{padding:12px 16px;border-bottom:1px dashed #e5e7eb}
+.rcp-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:12px;background:#f9fafb}
+.rcp-meta span{display:block;color:#6b7280}.rcp-meta b{color:#111827}
+.rcp-paid{color:#15803d!important}
+.rcp-th{display:flex;justify-content:space-between;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;margin-bottom:6px}
+.rcp-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.rcp-row span{color:#4b5563}.rcp-row b{text-align:right;white-space:nowrap}
+.rcp-grand{font-size:16px;color:#062c22}.rcp-grand span{color:#062c22;font-weight:700}
+.rcp-qr{display:flex;align-items:center;gap:14px;padding:14px 16px;background:#f9fafb;border-bottom:1px dashed #e5e7eb;font-size:13px}
+.rcp-qr small{color:#6b7280}.rcp-qr-img{width:76px;height:76px;border-radius:8px;border:1px solid #e5e7eb;flex:none}
+.rcp-ft{padding:14px 16px;text-align:center;font-size:12px;color:#6b7280}
+@media print{
+  body{background:#fff!important;display:block!important;padding:0!important;overflow:visible!important}
+  .side,#view,.nav,.scrim,.grab,.sh-head,.sh-foot,#splash,#toast{display:none!important}
+  #app,.wrap,.sheet{position:static!important;height:auto!important;max-height:none!important;max-width:none!important;border-radius:0!important;box-shadow:none!important;transform:none!important;background:#fff!important;overflow:visible!important}
+  .sh-body{padding:0!important;overflow:visible!important}
+  .rcp{border:0;max-width:420px;margin:0 auto}
+}
 </style>
 </head>
 <body>
 <aside class="side">
-  <h1>Sistem Booking, 10 reka bentuk</h1>
-  <p>Demo app tempahan untuk salun, barber dan spa. Pilih reka bentuk di sini atau dalam Profil. Semua data disimpan dalam pelayar ini sahaja.</p>
+  <h1>Studio Raya Edition</h1>
+  <p>Sistem tempahan slot bergambar Aidilfitri dengan sela 15 minit automatik antara setiap sesi. Pilih tema di sini atau dalam Profil. Data disimpan dalam pelayar ini sahaja.</p>
   <div id="sideThemes"></div>
   <a class="btn ghost" href="admin.html" style="margin-top:22px">Log masuk admin (PIN 1234)</a>
 </aside>
 <div id="app">
-  <div id="splash"><span>studio.</span></div>
+  <div id="splash"><span>studio raya.</span></div>
   <main id="view"></main>
   <nav class="nav" id="nav"></nav>
   <div class="wrap" id="wrap"><div class="scrim" data-a="close"></div><div class="sheet" id="sheet"></div></div>
   <div id="toast"></div>
 </div>
+<script src="vendor/qrcode.js"></script>
 <script src="services.js"></script>
 <script>
 {
 /* ================= data ================= */
 const SV=window.SHOP_SERVICES,STAFF=window.SHOP_STAFF,SET=window.SHOP_SETTINGS,REWARDS=window.SHOP_REWARDS;
 const THEMES=[
+ {id:'raya',name:'Raya Emas',style:'glass',sw:'linear-gradient(135deg,#065f46,#f5c451)'},
  {id:'frost',name:'Frost',style:'glass',sw:'linear-gradient(135deg,#38bdf8,#6366f1)'},
  {id:'aurora',name:'Aurora',style:'glass',sw:'linear-gradient(135deg,#22d3ee,#34d399,#8b5cf6)'},
  {id:'rose',name:'Rosé',style:'glass',sw:'linear-gradient(135deg,#fb7185,#fbbf24)'},
@@ -318,33 +348,22 @@ const THEMES=[
 ];
 const GROUPS={glass:'Glassmorphism',clay:'Claymorphism',clean:'Clean'};
 const STAT={pending:['Menunggu','#D97706'],confirmed:['Disahkan','#2563EB'],arrived:['Hadir','#7C3AED'],done:['Selesai','#16A34A'],cancelled:['Batal','#6B7280'],noshow:['Tidak hadir','#DC2626']};
-const P={scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',comb:'<path d="M3 7h18v4H3zM6 11v7M9.5 11v7M13 11v7M16.5 11v7"/>',leaf:'<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19 13 11"/>',sparkle:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6.5 6.5l2.5 2.5M15 15l2.5 2.5M6.5 17.5 9 15M15 9l2.5-2.5"/>',home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<path d="m5 12 5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="m15 5-7 7 7 7"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',gift:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/>'};
+const P={camera:'<path d="M4 8h3l2-3h6l2 3h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.5"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a3.5 3.5 0 0 1 0 6.75"/>',heart:'<path d="M12 20s-7-4.5-9-9a5.2 5.2 0 0 1 9-5 5.2 5.2 0 0 1 9 5c-2 4.5-9 9-9 9z"/>',moon:'<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',comb:'<path d="M3 7h18v4H3zM6 11v7M9.5 11v7M13 11v7M16.5 11v7"/>',leaf:'<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19 13 11"/>',sparkle:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6.5 6.5l2.5 2.5M15 15l2.5 2.5M6.5 17.5 9 15M15 9l2.5-2.5"/>',home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<path d="m5 12 5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="m15 5-7 7 7 7"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',gift:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 
-const {get,put,del,bookings,saveBookings,member,DAY,pad,toMin,toHHMM,ymd,parseYMD,svc,stf,ACTIVE,duration,priceOf,eligible,hoursFor,busy,freeFor,slots,slotGrid,assign,days,HARI,BULAN,fmtTime,fmtDay,period,startDT,endDT,tierOf,genCode,seedDemo,award}=window.BK;
+const {KEYS,get,put,del,bookings,saveBookings,member,DAY,pad,toMin,toHHMM,ymd,parseYMD,svc,stf,ACTIVE,duration,priceOf,eligible,hoursFor,busy,freeFor,slots,slotGrid,assign,days,HARI,BULAN,fmtTime,fmtDay,period,startDT,endDT,tierOf,genCode,seedDemo,award,makeQR,receiptHTML,receiptText,downloadReceiptPNG}=window.BK;
 
 /* ================= state & ui helpers ================= */
 const S={tab:'home',cat:'Semua',apt:'up',sheet:null};
-let draft=null,vTimer=null,hit=null;
+let draft=null,hit=null;
 const badge=s=>`<span class="badge" style="--c:${STAT[s][1]}">${STAT[s][0]}</span>`;
 const av=p=>p?`<span class="av" style="background:${p.color}">${esc(p.name[0])}</span>`:`<span class="av" style="background:var(--muted)">?</span>`;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2300)}
 function confetti(){const app=$('#app'),cs=['#F472B6','#38BDF8','#FBBF24','#34D399','#A78BFA'];
   for(let i=0;i<46;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'%';c.style.background=cs[i%5];c.style.animationDelay=Math.random()*.4+'s';app.appendChild(c);setTimeout(()=>c.remove(),2200)}}
-function qr(str){
-  let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}let s=h>>>0;
-  const rnd=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-  const N=25;let r='';
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-    const fx=x<8?x:x>=N-8?x-(N-8)-1:-9,fy=y<8?y:y>=N-8?y-(N-8)-1:-9;let on;
-    const inF=(x<8&&y<8)||(x>=N-8&&y<8)||(x<8&&y>=N-8);
-    if(inF){const a=x<8?x:x-(N-7),b=y<8?y:y-(N-7);on=a>=0&&b>=0&&a<7&&b<7&&(a===0||a===6||b===0||b===6||(a>1&&a<5&&b>1&&b<5))}
-    else on=rnd()>.5;
-    if(on)r+=`<rect x="${x}" y="${y}" width="1.03" height="1.03"/>`}
-  return `<svg class="qr" viewBox="-2 -2 29 29" role="img" aria-label="Kod QR demo"><rect x="-2" y="-2" width="29" height="29" fill="#fff"/><g fill="#111">${r}</g></svg>`;
-}
+const qr=str=>makeQR(str,'qr');
 function rel(b){const ms=startDT(b)-Date.now();if(ms<0)return'Sedang berlangsung';const m=Math.round(ms/6e4);
   return m<60?`dalam ${m} min`:m<1440?`dalam ${Math.round(m/60)} jam`:`dalam ${Math.round(m/1440)} hari`}
 const upcoming=b=>ACTIVE(b)&&b.status!=='done'&&endDT(b)>=new Date();
@@ -363,23 +382,24 @@ home(){
   const m=member(),nb=nextBooking();
   const last=bookings().filter(b=>b.memberId==='m1'&&b.status==='done').sort((a,b)=>startDT(b)-startDT(a))[0];
   const ns=nb&&svc(nb.serviceId);
-  return `<header class="top"><div><span class="muted">Selamat ${greet()},</span><h1>${esc(m.name)}</h1></div>
+  return `<header class="top"><div><span class="muted">Selamat Hari Raya,</span><h1>${esc(m.name)}</h1></div>
     <button class="icbtn" data-a="themes" aria-label="Tukar reka bentuk">${ic('palette')}</button></header>
-  <div class="chips"><span class="chip">${ic('star')}<b data-count="${m.points}">${m.points.toLocaleString('ms-MY')}</b> point</span><span class="chip">${ic('scissors')}${m.stamps}/${SET.stampTarget} cap</span><span class="chip">${tierOf(m.points)}</span></div>
-  ${nb?`<div class="card next"><div class="row sp"><span class="muted sm-t">Temujanji seterusnya</span>${badge(nb.status)}</div>
+  <div class="chips"><span class="chip">${ic('moon')}Sela ${SET.buffer} min / sesi</span><span class="chip">${ic('camera')}3 set studio</span></div>
+  ${nb?`<div class="card next"><div class="row sp"><span class="muted sm-t">Sesi Raya seterusnya</span>${badge(nb.status)}</div>
     <div class="when">${fmtDay(nb.date)}, ${fmtTime(nb.start)}</div><div class="muted">${rel(nb)}</div>
-    <div class="row" style="margin-top:14px">${av(stf(nb.staffId))}<div style="flex:1"><b>${ns.name}${nb.extras.length?' + '+nb.extras.length+' tambahan':''}</b><div class="muted sm-t">bersama ${stf(nb.staffId).name} · ${duration(nb.serviceId,nb.extras)} min</div></div></div>
+    <div class="row" style="margin-top:14px">${av(stf(nb.staffId))}<div style="flex:1"><b>${ns.name}${nb.extras.length?' + '+nb.extras.length+' tambahan':''}</b><div class="muted sm-t">${stf(nb.staffId).name} · ${duration(nb.serviceId,nb.extras)} min (+${SET.buffer}m sela)</div></div></div>
     <div class="gap"><button class="btn ghost sm" data-a="showB" data-id="${nb.id}">Lihat</button><button class="btn ghost sm" data-a="resched" data-id="${nb.id}">Tunda</button></div></div>`
-  :`<div class="card next empty">${ic('cal')}<p>Belum ada temujanji. Pilih servis dan masa yang sesuai.</p></div>`}
-  <button class="btn big" data-a="go" data-id="services">${ic('cal')}Tempah sekarang</button>
+  :`<div class="card next empty">${ic('cal')}<p>Belum ada tempahan sesi. Pilih pakej & masa Raya anda.</p></div>`}
+  <button class="btn big" data-a="go" data-id="services">${ic('cal')}Tempah Slot Raya</button>
   ${last?`<button class="card sv" data-a="rebook" data-id="${last.id}" style="margin-top:12px"><span class="pic">${ic(svc(last.serviceId).icon)}</span><span style="flex:1"><span class="muted sm-t">Tempah semula</span><b>${svc(last.serviceId).name}</b></span><span class="price">RM${last.price}</span></button>`:''}
-  <h2>Servis popular</h2><div class="list">${SV.filter(s=>s.popular).map(svCard).join('')}</div>`;
+  <h2>Pakej Raya popular</h2><div class="list">${SV.filter(s=>s.popular).map(svCard).join('')}</div>`;
 },
 services(){
   const cats=['Semua',...new Set(SV.map(s=>s.cat))];
   const list=SV.filter(s=>S.cat==='Semua'||s.cat===S.cat);
-  return `<header class="top"><h1>Servis</h1><button class="icbtn" data-a="themes" aria-label="Tukar reka bentuk">${ic('palette')}</button></header>
+  return `<header class="top"><h1>Pakej Raya</h1><button class="icbtn" data-a="themes" aria-label="Tukar reka bentuk">${ic('palette')}</button></header>
   <div class="cats">${cats.map(c=>`<button class="cat ${c===S.cat?'on':''}" data-a="cat" data-id="${c}">${c}</button>`).join('')}</div>
+  <div class="note" style="margin:0 0 12px">Setiap tempahan disertakan <b>jarak ${SET.buffer} minit</b> sebelum sesi seterusnya untuk kemas & set lampu.</div>
   <div class="list">${list.map(svCard).join('')}</div>`;
 },
 appts(){
@@ -394,30 +414,17 @@ appts(){
     ${b.payStatus==='pending'?'<span class="meta">Bukti DuitNow menunggu semakan</span>':''}</span></button>`).join('')
   :`<div class="empty">${S.apt==='up'?'Tiada temujanji akan datang.':'Belum ada sejarah.'}</div>`}</div>`;
 },
-cap(){
-  const m=member();
-  return `<header class="top"><h1>Cap & Point</h1></header>
-  <div class="card" style="margin-top:16px;padding:18px"><div class="row sp"><div><span class="muted sm-t">Point anda</span><div class="big-n" data-count="${m.points}">${m.points.toLocaleString('ms-MY')}</div><span class="muted sm-t">Tahap ${tierOf(m.points)} · RM1 = ${SET.pointsPerRM} point</span></div>
-    <button class="icbtn" data-a="memberQR" aria-label="Kod QR ahli" style="width:56px;height:56px">${ic('grid')}</button></div></div>
-  <div class="card" style="margin-top:14px;padding:18px"><div class="row sp"><b>Kad cap</b><span class="muted sm-t">${m.stamps}/${SET.stampTarget}</span></div>
-    <div class="stamps">${Array.from({length:SET.stampTarget},(_,i)=>`<span class="stamp ${i<m.stamps?'on':''}">${i<m.stamps?ic('scissors'):i===SET.stampTarget-1?ic('gift'):''}</span>`).join('')}</div>
-    <p class="muted sm-t" style="margin:12px 0 0">1 temujanji selesai = 1 cap. Cukup ${SET.stampTarget} cap untuk 1 servis percuma.</p></div>
-  <h2>Ganjaran</h2><div class="list">${REWARDS.map(r=>{const ok=r.stamps?m.stamps>=SET.stampTarget:m.points>=r.cost;
-    return `<div class="card row"><span class="pic">${ic('gift')}</span><span style="flex:1"><b>${r.name}</b><div class="muted sm-t">${r.stamps?r.desc:r.cost+' point'}</div></span>
-    <button class="btn sm" data-a="redeem" data-id="${r.id}" ${ok?'':'disabled'}>Tebus</button></div>`}).join('')}</div>
-  <h2>Sejarah point</h2><div class="card">${(m.history||[]).length?m.history.slice(0,8).map(h=>`<div class="hist"><span>${esc(h.label)}<br><small class="muted">${new Date(h.t).toLocaleDateString('ms-MY')}</small></span><b>${h.pts>0?'+':''}${h.pts}</b></div>`).join(''):'<div class="empty">Tiada lagi.</div>'}</div>`;
-},
 profile(){
   const m=member();
   return `<header class="top"><h1>Profil</h1></header>
   <div class="card" style="margin-top:16px"><label class="f" for="pName">Nama</label><input class="in" id="pName" value="${esc(m.name)}" autocomplete="name">
     <label class="f" for="pPhone">Telefon</label><input class="in" id="pPhone" value="${esc(m.phone)}" inputmode="tel" autocomplete="tel">
     <button class="btn" data-a="saveProfile" style="margin-top:14px">Simpan profil</button></div>
-  <h2>Kedai</h2><a class="card sv" href="admin.html" style="text-decoration:none;color:inherit"><span class="pic">${ic('grid')}</span><span style="flex:1"><b>Log masuk admin</b><span class="meta">Jadual hari ini, tempahan & tetapan · PIN demo 1234</span></span><span class="price">›</span></a>
+  <h2>Studio</h2><a class="card sv" href="admin.html" style="text-decoration:none;color:inherit"><span class="pic">${ic('grid')}</span><span style="flex:1"><b>Log masuk admin</b><span class="meta">Jadual set, sela 15m & tetapan · PIN demo 1234</span></span><span class="price">›</span></a>
   <h2>Reka bentuk app</h2>${themeGrid()}
   <h2>Mod demo</h2><div class="card list">
-    <button class="btn ghost" data-a="demoDone">Simulasi: tandakan temujanji seterusnya Selesai</button>
-    <button class="btn ghost" data-a="seed">Isi semula data contoh</button>
+    <button class="btn ghost" data-a="demoDone">Simulasi: tandakan sesi seterusnya Selesai</button>
+    <button class="btn ghost" data-a="seed">Isi semula data contoh Raya</button>
     <p class="muted sm-t" style="margin:0">Versi demo: data disimpan dalam pelayar ini sahaja dan tidak disegerakkan antara peranti.</p></div>`;
 }};
 
@@ -436,13 +443,13 @@ svc(){
   `<div class="hero"><span class="pic">${ic(s.icon)}</span><div><b style="font-size:22px">${s.name}</b><div class="meta">${ic('clock')}${s.dur} min · RM${s.price}${s.deposit?` · deposit RM${s.deposit}`:''}</div></div></div>
    <p class="muted" style="margin:0 0 6px">${s.desc}</p>
    ${s.extras.length?`<div class="per">Pilihan tambahan</div>${s.extras.map(e=>`<button class="opt ${draft.extras.includes(e.id)?'on':''}" data-a="tx" data-id="${e.id}"><span class="bx">${ic('check')}</span><span>${e.name}<br><small class="muted">+${e.dur} min</small></span><b>+RM${e.price}</b></button>`).join('')}`:''}`,
-  `<div class="sum"><span>Jumlah · ${d} min</span><b>RM${p.toFixed(2)}</b></div><button class="btn" data-a="toBook">Pilih masa →</button>`);
+  `<div class="sum"><span>Jumlah · ${d} min (+${SET.buffer}m sela)</span><b>RM${p.toFixed(2)}</b></div><button class="btn" data-a="toBook">Pilih set & masa →</button>`);
 },
 book(){
-  const s=svc(draft.serviceId),st=draft.step,titles=['Pilih staf','Pilih tarikh','Pilih masa',draft.resId?'Sahkan masa baharu':'Sahkan tempahan'];
+  const s=svc(draft.serviceId),st=draft.step,titles=['Pilih set studio','Pilih tarikh','Pilih masa',draft.resId?'Sahkan masa baharu':'Sahkan tempahan'];
   let body='';
   if(st===1){
-    body=(SET.anyStaff?`<button class="opt ${draft.staffId==='any'?'on':''}" data-a="pStaff" data-id="any"><span class="av" style="background:var(--brand);color:var(--on)">${ic('user')}</span><span><b>Mana-mana staf</b><br><small class="muted">Kami pilih staf yang bebas</small></span></button>`:'')
+    body=(SET.anyStaff?`<button class="opt ${draft.staffId==='any'?'on':''}" data-a="pStaff" data-id="any"><span class="av" style="background:var(--brand);color:var(--on)">${ic('camera')}</span><span><b>Mana-mana set kosong</b><br><small class="muted">Kami pilih set studio paling pantas</small></span></button>`:'')
     +eligible(s.id).map(p=>`<button class="opt ${draft.staffId===p.id?'on':''}" data-a="pStaff" data-id="${p.id}">${av(p)}<span><b>${p.name}</b><br><small class="muted">${p.role}${p.off.length?' · cuti '+p.off.map(d=>HARI[d]).join(', '):''}</small></span></button>`).join('');
   }else if(st===2){
     const ds=days(s.id,draft.extras,draft.staffId,draft.resId);
@@ -450,39 +457,42 @@ book(){
     body=`<div class="strip">${ds.map(d=>{const dt=parseYMD(d.date),dis=d.state==='closed'||d.state==='full';
       return `<button class="day ${d.state} ${d.date===draft.date?'on':''}" data-a="pDay" data-id="${d.date}" ${dis?'disabled':''} aria-label="${fmtDay(d.date)}"><small>${HARI[dt.getDay()].slice(0,3)}</small><b>${dt.getDate()}</b><small>${BULAN[dt.getMonth()]}</small></button>`}).join('')}</div>
       <div class="meta" style="gap:14px"><span>● oren = hampir penuh</span><span>coret = tutup / penuh</span></div>
-      ${draft.date?`<div class="note">Dipilih: <b>${fmtDay(draft.date)}</b>. Waktu kedai ${(SET.hours[parseYMD(draft.date).getDay()]||[]).map(fmtTime).join(' – ')}</div>`:'<div class="note warn">Tiada tarikh kosong dalam 14 hari.</div>'}`;
+      ${draft.date?`<div class="note">Dipilih: <b>${fmtDay(draft.date)}</b>. Waktu studio ${(SET.hours[parseYMD(draft.date).getDay()]||[]).map(fmtTime).join(' – ')}</div>`:'<div class="note warn">Tiada tarikh kosong dalam 14 hari.</div>'}`;
   }else if(st===3){
-    const grid=slotGrid(draft.date,s.id,draft.extras,draft.staffId,draft.resId),nFree=grid.filter(g=>g.state==='free').length,nBk=grid.filter(g=>g.state==='booked').length;
+    const grid=slotGrid(draft.date,s.id,draft.extras,draft.staffId,draft.resId),nFree=grid.filter(g=>g.state==='free').length,nBk=grid.filter(g=>g.state==='booked').length,nGap=grid.filter(g=>g.state==='gap').length;
     if(draft.start&&!grid.some(g=>g.t===draft.start&&g.state==='free'))draft.start=null;
+    const lbl=st=>st==='gap'?`Sela ${SET.buffer}m`:st==='rest'?'Rehat':st==='tight'?'Tak muat':'Ditempah';
+    const aria=st=>st==='gap'?`jarak ${SET.buffer} minit antara sesi`:st==='rest'?'waktu rehat':st==='tight'?'tidak cukup masa termasuk sela':'sudah ditempah';
     const cell=g=>g.state==='free'
-      ?`<button class="slot ${g.t===draft.start?'on':''} ${g.of>1&&g.free===1?'last':''}" data-a="pSlot" data-id="${g.t}">${fmtTime(g.t)}${g.of>1&&g.free===1?'<small>1 lagi</small>':''}</button>`
-      :`<button class="slot ${g.state}" data-a="takenSlot" data-id="${g.state}" aria-disabled="true" aria-label="${fmtTime(g.t)} ${g.state==='rest'?'waktu rehat':g.state==='tight'?'tidak cukup masa':'sudah ditempah'}"><s>${fmtTime(g.t)}</s><small>${g.state==='rest'?'Rehat':g.state==='tight'?'Tak muat':'Ditempah'}</small></button>`;
-    body=grid.length?`<div class="slot-legend"><span><i class="lg"></i>Kosong (${nFree})</span><span><i class="lg bk"></i>Sudah ditempah (${nBk})</span></div>`
+      ?`<button class="slot ${g.t===draft.start?'on':''} ${g.of>1&&g.free===1?'last':''}" data-a="pSlot" data-id="${g.t}">${fmtTime(g.t)}${g.of>1&&g.free===1?'<small>1 set lagi</small>':''}</button>`
+      :`<button class="slot ${g.state}" data-a="takenSlot" data-id="${g.state}" aria-disabled="true" aria-label="${fmtTime(g.t)} ${aria(g.state)}"><s>${fmtTime(g.t)}</s><small>${lbl(g.state)}</small></button>`;
+    body=grid.length?`<div class="slot-legend"><span><i class="lg"></i>Kosong (${nFree})</span><span><i class="lg bk"></i>Ditempah (${nBk})</span><span><i class="lg gp"></i>Sela ${SET.buffer}m (${nGap})</span></div>`
       +(nFree?'':`<div class="note warn">Semua slot pada tarikh ini sudah penuh. <button class="btn ghost sm" data-a="bBack" style="margin-top:8px">Pilih tarikh lain</button></div>`)
       +['Pagi','Petang','Malam'].map(pr=>{const g=grid.filter(x=>period(x.t)===pr);return g.length?`<div class="per">${pr}</div><div class="slots">${g.map(cell).join('')}</div>`:''}).join('')
       :`<div class="empty">Tiada slot lagi pada tarikh ini. Cuba tarikh lain.<br><br><button class="btn ghost sm" data-a="bBack">Pilih tarikh lain</button></div>`;
-    body=`<div class="note" style="margin-top:0">${fmtDay(draft.date)} · ${duration(s.id,draft.extras)} min</div>`+body;
+    body=`<div class="note" style="margin-top:0">${fmtDay(draft.date)} · ${duration(s.id,draft.extras)} min sesi · <b>sela ${SET.buffer} min</b> sebelum sesi seterusnya</div>`+body;
   }else{
-    const p=priceOf(s.id,draft.extras),dep=s.deposit||0,end=toHHMM(toMin(draft.start)+duration(s.id,draft.extras));
-    const who=draft.staffId==='any'?'Staf yang bebas':stf(draft.staffId).name;
-    body=`<div class="card"><div class="kv"><span>Servis</span><b>${s.name}</b>
+    const p=priceOf(s.id,draft.extras),dep=s.deposit||0,end=toHHMM(toMin(draft.start)+duration(s.id,draft.extras)),nextFree=toHHMM(toMin(end)+SET.buffer);
+    const who=draft.staffId==='any'?'Set studio yang bebas':stf(draft.staffId).name;
+    body=`<div class="card"><div class="kv"><span>Pakej</span><b>${s.name}</b>
       ${draft.extras.length?`<span>Tambahan</span><b>${draft.extras.map(e=>s.extras.find(x=>x.id===e).name).join(', ')}</b>`:''}
-      <span>Staf</span><b>${who}</b><span>Tarikh</span><b>${fmtDay(draft.date)}</b><span>Masa</span><b>${fmtTime(draft.start)} – ${fmtTime(end)}</b>
+      <span>Set Studio</span><b>${who}</b><span>Tarikh</span><b>${fmtDay(draft.date)}</b><span>Masa Sesi</span><b>${fmtTime(draft.start)} – ${fmtTime(end)}</b>
+      <span>Sela kemas</span><b>${SET.buffer} min (slot seterusnya ${fmtTime(nextFree)})</b>
       <span>Harga</span><b>RM${p.toFixed(2)}</b>${dep?`<span>Deposit</span><b>RM${dep.toFixed(2)}</b>`:''}</div></div>`;
     if(!draft.resId){
       body+=`<label class="f" for="fName">Nama</label><input class="in" id="fName" value="${esc(draft.name)}" autocomplete="name">
       <label class="f" for="fPhone">Telefon</label><input class="in" id="fPhone" value="${esc(draft.phone)}" inputmode="tel" autocomplete="tel">
-      <label class="f" for="fNote">Nota (pilihan)</label><input class="in" id="fNote" value="${esc(draft.note)}" placeholder="Cth. nak gaya pendek">
+      <label class="f" for="fNote">Nota / tema baju (pilihan)</label><input class="in" id="fNote" value="${esc(draft.note)}" placeholder="Cth. tema emerald & krim, 6 orang">
       <div class="per">Cara bayaran</div>
-      <button class="opt ${draft.pay==='counter'?'on':''}" data-a="pay" data-id="counter"><span class="bx">${ic('check')}</span><span><b>Bayar di kedai</b><br><small class="muted">${dep?'Deposit dibayar di kedai':'Tunai, kad atau e-wallet'}</small></span></button>
+      <button class="opt ${draft.pay==='counter'?'on':''}" data-a="pay" data-id="counter"><span class="bx">${ic('check')}</span><span><b>Bayar di studio</b><br><small class="muted">${dep?'Deposit dibayar di kaunter':'Tunai, kad atau QR'}</small></span></button>
       <button class="opt ${draft.pay==='duitnow'?'on':''}" data-a="pay" data-id="duitnow"><span class="bx">${ic('check')}</span><span><b>DuitNow QR</b><br><small class="muted">${dep?`Deposit RM${dep}`:`Bayar penuh RM${p}`} sekarang</small></span></button>
       ${draft.pay==='duitnow'?`<div class="qrbox">${qr('DUITNOW'+SET.duitnowName+(dep||p))}<small class="muted">${SET.duitnowName} · RM${(dep||p).toFixed(2)} · QR demo</small></div>
         <label class="f" for="fProof">Muat naik bukti bayaran</label><input class="in" type="file" id="fProof" accept="image/*">${draft.proofName?`<div class="note">Dimuat naik: ${esc(draft.proofName)}</div>`:''}`:''}`;
     }
-    body+=`<div class="note">Batal percuma sehingga ${SET.cancelHours} jam sebelum temujanji. Pembatalan lewat: deposit tidak dikembalikan.</div>`;
+    body+=`<div class="note">Tukar tarikh percuma sehingga ${SET.cancelHours} jam sebelum sesi. Pembatalan lewat: deposit tidak dikembalikan.</div>`;
   }
   const p=priceOf(s.id,draft.extras);
-  return `<div class="grab"></div><div class="steps" style="grid-template-columns:repeat(3,1fr)">${[2,3,4].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`+
+  return `<div class="grab"></div><div class="steps" style="grid-template-columns:repeat(4,1fr)">${[1,2,3,4].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`+
     `<div class="sh-head"><button class="icbtn" data-a="bBack" aria-label="Kembali">${ic('back')}</button><b>${titles[st-1]}</b>${closeBtn}</div><div class="sh-body">${body}</div>
     <div class="sh-foot"><div class="sum"><span>${s.name}${draft.start&&st>=3?' · '+fmtTime(draft.start):''}</span><b>RM${p.toFixed(2)}</b></div>
     <button class="btn" id="bkNext" data-a="bNext" ${canNext()?'':'disabled'}>${st<4?'Seterusnya':draft.resId?'Simpan masa baharu':'Sahkan tempahan'}</button></div>`;
@@ -492,7 +502,7 @@ success(){
   return sh(`<b></b>${closeBtn}`,`<div class="center"><div class="okmark">${ic('check')}</div>
     <h1 style="font-size:28px">${b.status==='pending'?'Menunggu semakan bayaran':'Tempahan diterima!'}</h1>
     <p class="muted">${s.name} · ${fmtDay(b.date)}, ${fmtTime(b.start)} · ${stf(b.staffId).name}</p>
-    <div class="qrbox">${qr('BK:'+b.id+':'+b.code)}<small class="muted">Tunjuk QR ini semasa daftar masuk</small><div class="code">${b.code}</div></div></div>`,
+    <div class="qrbox">${qr('RY:'+b.id+':'+b.code)}<small class="muted">Tunjuk QR ini kepada admin studio untuk pengesahan kehadiran</small><div class="code">${b.code}</div></div></div>`,
     `<div class="gap" style="margin:0 0 10px">${waLink(b)}<button class="btn ghost" data-a="copyB" data-id="${b.id}">Salin butiran</button></div><button class="btn" data-a="close">Selesai</button>`);
 },
 detail(){
@@ -504,22 +514,23 @@ detail(){
   return sh(`<b>${s.name}</b>${closeBtn}`,
    `<div class="row sp" style="margin-bottom:12px">${badge(b.status)}<span class="muted sm-t">#${b.id}</span></div>
     <div class="card"><div class="kv">${b.extras.length?`<span>Tambahan</span><b>${b.extras.map(e=>s.extras.find(x=>x.id===e).name).join(', ')}</b>`:''}
-    <span>Staf</span><b>${stf(b.staffId).name}</b><span>Tarikh</span><b>${fmtDay(b.date)}</b><span>Masa</span><b>${fmtTime(b.start)} – ${fmtTime(b.end)}</b>
+    <span>Set Studio</span><b>${stf(b.staffId).name}</b><span>Tarikh</span><b>${fmtDay(b.date)}</b><span>Masa</span><b>${fmtTime(b.start)} – ${fmtTime(b.end)}</b>
     <span>Harga</span><b>RM${b.price.toFixed(2)}</b>${b.deposit?`<span>Deposit</span><b>RM${b.deposit}</b>`:''}
-    <span>Bayaran</span><b>${b.pay==='duitnow'?'DuitNow'+(b.payStatus==='pending'?' (menunggu semakan)':b.payStatus==='verified'?' (disahkan)':''):'Di kedai'}</b>
+    <span>Bayaran</span><b>${b.pay==='duitnow'?'DuitNow'+(b.payStatus==='pending'?' (menunggu semakan)':b.payStatus==='verified'?' (disahkan)':''):'Di studio'}</b>
     ${b.note?`<span>Nota</span><b>${esc(b.note)}</b>`:''}</div></div>
-    ${up?`<div class="qrbox">${qr('BK:'+b.id+':'+b.code)}<div class="code">${b.code}</div></div>
-    <div class="note">Studio Demo, Jalan Contoh 1, Kuala Lumpur · 03-1234 5678</div>`:''}`,
+    ${up?`<div class="qrbox">${qr('RY:'+b.id+':'+b.code)}<small class="muted">Tunjuk QR ini kepada admin untuk pengesahan kehadiran</small><div class="code">${b.code}</div></div>
+    <div class="note">Studio Raya Edition, Seksyen 7, Shah Alam · 03-5510 2026</div>`:''}`,
    up?`<div class="gap" style="margin:0 0 10px"><button class="btn ghost" data-a="resched" data-id="${b.id}">Tunda</button><button class="btn ghost" data-a="askCancel">Batal</button></div>${waLink(b)}`
+     :b.status==='done'?`<div class="gap" style="margin:0 0 10px"><button class="btn" data-a="viewRcp" data-id="${b.id}">Lihat Resit</button><button class="btn ghost" data-a="rebook" data-id="${b.id}">Tempah semula</button></div>`
      :`<button class="btn" data-a="rebook" data-id="${b.id}">Tempah semula</button>`);
 },
-themes(){return sh(`<b>Reka bentuk app</b>${closeBtn}`,themeGrid(),'')},
-memberQR(){const m=member();return sh(`<b>Kod ahli</b>${closeBtn}`,`<div class="center"><div class="qrbox">${qr('MEM:'+m.id+':'+m.phone)}</div><b>${esc(m.name)}</b><div class="muted">${esc(m.phone)} · ${tierOf(m.points)}</div><p class="muted sm-t">Tunjuk di kaunter untuk kumpul cap & point.</p></div>`,'')},
-voucher(){const v=S.sheet.v,left=Math.max(0,v.exp-Date.now()),mm=Math.floor(left/6e4),ss=Math.floor(left%6e4/1e3);
-  return sh(`<b>Baucar anda</b>${closeBtn}`,`<div class="center"><div class="okmark">${ic('gift')}</div><h1 style="font-size:26px">${esc(v.name)}</h1>
-    <div class="code" style="margin:14px 0">${v.code}</div><p class="muted" id="vLeft">${left?`Sah selama ${mm}:${pad(ss)}`:'Tamat tempoh'}</p><p class="muted sm-t">Tunjuk kod ini kepada staf di kaunter.</p></div>`,`<button class="btn" data-a="close">Tutup</button>`)}
-};
-function waLink(b){const s=svc(b.serviceId),t=`Temujanji Studio Demo\n${s.name}\n${fmtDay(b.date)}, ${fmtTime(b.start)} bersama ${stf(b.staffId).name}\nKod: ${b.code}`;
+receipt(){
+  const b=bookings().find(x=>x.id===S.sheet.id);if(!b)return sh(`<b>Resit</b>${closeBtn}`,'<div class="empty">Rekod tidak dijumpai.</div>','');
+  return sh(`<b>Resit Rasmi</b>${closeBtn}`,receiptHTML(b),
+    `<div class="gap" style="margin:0 0 10px"><button class="btn" data-a="printRcp">Cetak / PDF</button><button class="btn ghost" data-a="dlRcp" data-id="${b.id}">Muat Turun</button></div><button class="btn ghost" data-a="copyRcp" data-id="${b.id}">Salin teks resit</button>`);
+},
+themes(){return sh(`<b>Reka bentuk app</b>${closeBtn}`,themeGrid(),'')}};
+function waLink(b){const s=svc(b.serviceId),t=`Tempahan Studio Raya Edition\n${s.name}\n${fmtDay(b.date)}, ${fmtTime(b.start)} (${stf(b.staffId).name})\nKod: ${b.code}`;
   return `<a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">WhatsApp</a>`}
 
 function canNext(){if(!draft)return false;const st=draft.step;
@@ -527,7 +538,7 @@ function canNext(){if(!draft)return false;const st=draft.step;
   if(draft.resId)return true;return draft.name.trim().length>1&&draft.phone.trim().length>6&&(draft.pay!=='duitnow'||!!draft.proofName)}
 
 /* ================= render ================= */
-const NAV=[['home','Home','home'],['services','Servis','grid'],['appts','Temujanji','cal'],['cap','Ganjaran','star'],['profile','Profil','user']];
+const NAV=[['home','Home','home'],['services','Pakej','grid'],['appts','Sesi','cal'],['profile','Profil','user']];
 function navUpdate(){const i=NAV.findIndex(n=>n[0]===S.tab);$('#nav').querySelectorAll('button').forEach((b,k)=>{b.classList.toggle('on',k===i);k===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});$('#nav .ind').style.transform=`translateX(${i*100}%)`}
 function popHit(root){if(!hit)return;const[a,id]=hit;hit=null;const el=[...root.querySelectorAll(`[data-a="${a}"]`)].find(e=>(e.dataset.id||'')===(id||''));if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}}
 function countUps(root){root.querySelectorAll('[data-count]').forEach(el=>{const n=+el.dataset.count,t0=performance.now();
@@ -541,34 +552,34 @@ function renderSheet(dir){if(!S.sheet)return;const sh=$('#sheet');sh.innerHTML=S
   if(dir){const b=sh.querySelector('.sh-body');if(b)b.classList.add(dir==='b'?'sbwd':'sfwd');
     if(dir==='f'){const on=sh.querySelectorAll('.steps i.on');if(on.length)on[on.length-1].classList.add('now')}}
   popHit(sh)}
-function openSheet(type,x={}){const w=$('#wrap'),sh=$('#sheet'),c=['memberQR','voucher'].includes(type),was=w.classList.contains('open');
+function openSheet(type,x={}){const w=$('#wrap'),sh=$('#sheet'),c=false,was=w.classList.contains('open');
   S.sheet={type,...x};
   if(!was&&w.classList.contains('center')!==c){sh.style.transition='none';w.classList.toggle('center',c);void sh.offsetWidth;sh.style.transition=''}
   renderSheet(was?'f':null);
   if(!was)requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('open')));
   sh.querySelector('.sh-body')?.scrollTo(0,0)}
-function closeSheet(){S.sheet=null;clearInterval(vTimer);$('#wrap').classList.remove('open');render()}
+function closeSheet(){S.sheet=null;$('#wrap').classList.remove('open');render()}
 function go(t){const a=NAV.findIndex(n=>n[0]===S.tab),b=NAV.findIndex(n=>n[0]===t);S.tab=t;$('#view').scrollTop=0;render(b<a?'fromL':'fromR')}
 
-function applyTheme(id,smooth){const run=()=>{const t=THEMES.find(x=>x.id===id)||THEMES[0];const r=document.documentElement;r.dataset.skin=t.id;r.dataset.style=t.style;put('bk-theme',t.id);
+function applyTheme(id,smooth){const run=()=>{const t=THEMES.find(x=>x.id===id)||THEMES[0];const r=document.documentElement;r.dataset.skin=t.id;r.dataset.style=t.style;put(KEYS.theme,t.id);
   $('#sideThemes').innerHTML=themeGrid();if(S.tab==='profile')render();if(S.sheet&&S.sheet.type==='themes')renderSheet()};
   if(smooth&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(run);else run()}
 
 function openService(id,extras){const m=member();draft={serviceId:id,extras:extras||[],staffId:'any',date:null,start:null,name:m.name,phone:m.phone,note:'',pay:'counter',proofName:'',step:1,resId:null};openSheet('svc')}
-function startBooking(){draft.staffId='any';draft.step=2;S.sheet={type:'book'};renderSheet('f');$('#sheet .sh-body').scrollTo(0,0)}
-function reschedule(id){const b=bookings().find(x=>x.id===id);draft={serviceId:b.serviceId,extras:b.extras,staffId:'any',date:b.date,start:null,name:b.name,phone:b.phone,note:b.note,pay:b.pay,proofName:'x',step:2,resId:b.id};openSheet('book')}
+function startBooking(){draft.staffId='any';draft.step=1;S.sheet={type:'book'};renderSheet('f');$('#sheet .sh-body').scrollTo(0,0)}
+function reschedule(id){const b=bookings().find(x=>x.id===id);draft={serviceId:b.serviceId,extras:b.extras,staffId:b.staffId||'any',date:b.date,start:null,name:b.name,phone:b.phone,note:b.note,pay:b.pay,proofName:'x',step:1,resId:b.id};openSheet('book')}
 
 function saveBooking(){
   const ok=slots(draft.date,draft.serviceId,draft.extras,draft.staffId,draft.resId);
-  if(!ok.includes(draft.start)){toast('Maaf, slot ini baru sahaja diambil. Pilih masa lain.');draft.step=3;draft.start=null;return renderSheet('b')}
+  if(!ok.includes(draft.start)){toast('Maaf, slot ini baru sahaja diambil atau dalam sela 15 minit. Pilih masa lain.');draft.step=3;draft.start=null;return renderSheet('b')}
   const staffId=draft.staffId==='any'?assign(draft.date,draft.serviceId,draft.extras,draft.start,draft.resId):draft.staffId;
   const end=toHHMM(toMin(draft.start)+duration(draft.serviceId,draft.extras)),all=bookings();
-  if(draft.resId){const b=all.find(x=>x.id===draft.resId);Object.assign(b,{date:draft.date,start:draft.start,end,staffId});saveBookings(all);toast('Temujanji ditunda ke '+fmtDay(b.date)+', '+fmtTime(b.start));openSheet('detail',{id:b.id});render();return}
+  if(draft.resId){const b=all.find(x=>x.id===draft.resId);Object.assign(b,{date:draft.date,start:draft.start,end,staffId});saveBookings(all);toast('Sesi ditunda ke '+fmtDay(b.date)+', '+fmtTime(b.start));openSheet('detail',{id:b.id});render();return}
   const s=svc(draft.serviceId),m=member();
-  const b={id:'B'+Date.now().toString().slice(-6),code:genCode(4),memberId:'m1',name:draft.name.trim(),phone:draft.phone.trim(),serviceId:s.id,extras:draft.extras,staffId,date:draft.date,start:draft.start,end,
+  const b={id:'RY'+Date.now().toString().slice(-6),code:genCode(4),memberId:'m1',name:draft.name.trim(),phone:draft.phone.trim(),serviceId:s.id,extras:draft.extras,staffId,date:draft.date,start:draft.start,end,
     price:priceOf(s.id,draft.extras),deposit:s.deposit||0,pay:draft.pay,payStatus:draft.pay==='duitnow'?'pending':'none',status:draft.pay==='duitnow'?'pending':'confirmed',note:draft.note.trim(),source:'app',createdAt:Date.now()};
   all.push(b);saveBookings(all);
-  if(!m.phone){m.phone=b.phone;put('bk-member-v1',m)}
+  if(!m.phone){m.phone=b.phone;put(KEYS.member,m)}
   confetti();openSheet('success',{id:b.id});render();
 }
 
@@ -588,41 +599,38 @@ document.addEventListener('click',e=>{
     case'pStaff':draft.staffId=id;draft.date=null;draft.start=null;renderSheet();break;
     case'pDay':draft.date=id;draft.start=null;renderSheet();break;
     case'pSlot':draft.start=id;renderSheet();break;
-    case'takenSlot':toast(id==='rest'?'Waktu rehat. Pilih masa lain.':id==='tight'?'Tak cukup masa untuk servis ini sebelum temujanji seterusnya.':'Slot ini sudah ditempah pelanggan lain. Pilih masa lain.');break;
+    case'takenSlot':toast(id==='gap'?`Jarak ${SET.buffer} minit disediakan antara sesi untuk kemas & set lampu.`:id==='rest'?'Waktu rehat studio. Pilih masa lain.':id==='tight'?`Tak cukup masa (termasuk sela ${SET.buffer}m) sebelum sesi seterusnya.`:'Slot ini sudah ditempah pelanggan lain. Pilih masa lain.');break;
     case'pay':draft.pay=id;if(id==='counter')draft.proofName='';renderSheet();break;
     case'bNext':if(draft.step<4){draft.step++;renderSheet('f');$('#sheet .sh-body').scrollTo(0,0)}else saveBooking();break;
-    case'bBack':if(draft.step>2){draft.step--;renderSheet('b')}else if(draft.resId){openSheet('detail',{id:draft.resId})}else openSheet('svc');break;
+    case'bBack':if(draft.step>1){draft.step--;renderSheet('b')}else if(draft.resId){openSheet('detail',{id:draft.resId})}else openSheet('svc');break;
     case'showB':openSheet('detail',{id});break;
     case'resched':reschedule(id);break;
     case'rebook':{const b=bookings().find(x=>x.id===id);openService(b.serviceId,[...b.extras]);break}
     case'askCancel':S.sheet.confirm=true;renderSheet();break;
     case'noCancel':S.sheet.confirm=false;renderSheet();break;
-    case'doCancel':{const all=bookings(),b=all.find(x=>x.id===id);b.status='cancelled';saveBookings(all);S.sheet.confirm=false;renderSheet();render();toast('Temujanji dibatalkan');break}
+    case'doCancel':{const all=bookings(),b=all.find(x=>x.id===id);b.status='cancelled';saveBookings(all);S.sheet.confirm=false;renderSheet();render();toast('Tempahan dibatalkan');break}
     case'copyB':{const b=bookings().find(x=>x.id===id),s=svc(b.serviceId);
-      navigator.clipboard.writeText(`Temujanji Studio Demo: ${s.name}, ${fmtDay(b.date)} ${fmtTime(b.start)}, kod ${b.code}`).then(()=>toast('Butiran disalin'),()=>toast('Tidak dapat menyalin di sini'));break}
-    case'memberQR':openSheet('memberQR');break;
-    case'redeem':{const m=member(),r=REWARDS.find(x=>x.id===id);
-      if(r.stamps){if(m.stamps<SET.stampTarget)return;m.stamps=0}else{if(m.points<r.cost)return;m.points-=r.cost}
-      (m.history=m.history||[]).unshift({t:Date.now(),label:'Tebus: '+r.name,pts:r.stamps?0:-r.cost});put('bk-member-v1',m);
-      openSheet('voucher',{v:{name:r.name,code:genCode(6),exp:Date.now()+6e5}});render();
-      clearInterval(vTimer);vTimer=setInterval(()=>{if(!S.sheet||S.sheet.type!=='voucher')return clearInterval(vTimer);const v=S.sheet.v,l=Math.max(0,v.exp-Date.now()),el=$('#vLeft');
-        if(el)el.textContent=l?`Sah selama ${Math.floor(l/6e4)}:${pad(Math.floor(l%6e4/1e3))}`:'Tamat tempoh'},1000);break}
-    case'saveProfile':{const m=member();m.name=$('#pName').value.trim()||m.name;m.phone=$('#pPhone').value.trim()||m.phone;put('bk-member-v1',m);toast('Profil disimpan');break}
+      navigator.clipboard.writeText(`Tempahan Studio Raya Edition: ${s.name}, ${fmtDay(b.date)} ${fmtTime(b.start)} (${stf(b.staffId).name}), kod ${b.code}`).then(()=>toast('Butiran disalin'),()=>toast('Tidak dapat menyalin di sini'));break}
+    case'viewRcp':openSheet('receipt',{id});break;
+    case'printRcp':window.print();break;
+    case'dlRcp':{const b=bookings().find(x=>x.id===id);if(b){downloadReceiptPNG(b);toast('Resit PNG dimuat turun')}break}
+    case'copyRcp':{const b=bookings().find(x=>x.id===id);if(b)navigator.clipboard.writeText(receiptText(b)).then(()=>toast('Teks resit disalin'),()=>toast('Tidak dapat menyalin'));break}
+    case'saveProfile':{const m=member();m.name=$('#pName').value.trim()||m.name;m.phone=$('#pPhone').value.trim()||m.phone;put(KEYS.member,m);toast('Profil disimpan');break}
     case'demoDone':{const all=bookings(),b=all.filter(x=>x.memberId==='m1'&&ACTIVE(x)&&x.status!=='done').sort((x,y)=>startDT(x)-startDT(y))[0];
-      if(!b){toast('Tiada temujanji untuk ditanda');break}b.status='done';award(b);saveBookings(all);confetti();toast(`Selesai: +1 cap, +${Math.round(b.price)} point`);render();break}
-    case'seed':seedDemo(true);toast('Data contoh diisi semula');render();break;
+      if(!b){toast('Tiada sesi untuk ditanda');break}b.status='done';award(b);saveBookings(all);confetti();toast('Sesi ditanda selesai');render();break}
+    case'seed':seedDemo(true);toast('Data contoh Raya diisi semula');render();break;
   }
 });
 document.addEventListener('input',e=>{if(!draft)return;const k={fName:'name',fPhone:'phone',fNote:'note'}[e.target.id];if(k){draft[k]=e.target.value;const n=$('#bkNext');if(n)n.disabled=!canNext()}});
 document.addEventListener('change',e=>{if(e.target.id==='fProof'&&e.target.files[0]){draft.proofName=e.target.files[0].name;renderSheet()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)closeSheet()});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(THEMES.some(t=>t.id===h))applyTheme(h)});
-window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('bk-')){render();renderSheet()}});
+window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('raya-')){render();renderSheet()}});
 
 /* ================= start ================= */
 seedDemo(false);
 const h=location.hash.slice(1);
-applyTheme(THEMES.some(t=>t.id===h)?h:get('bk-theme','frost'));
+applyTheme(THEMES.some(t=>t.id===h)?h:get(KEYS.theme,'raya'));
 $('#nav').innerHTML='<span class="ind"></span>'+NAV.map(([id,l,i])=>`<button data-a="go" data-id="${id}" aria-label="${l}">${ic(i)}<span>${l}</span></button>`).join('');
 render();
 setTimeout(()=>{$('#splash').classList.add('out');render('up')},1500);

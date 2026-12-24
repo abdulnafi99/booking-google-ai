@@ -1,5 +1,5 @@
 {
   "name": "Studio Demo — Booking",
   "description": "Tempah temujanji salun, barber & spa",
-  "requestFramePermissions": []
+  "requestFramePermissions": ["camera"]
 }

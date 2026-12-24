@@ -1,6 +1,6 @@
 /* Service worker: buka app tanpa internet. Naikkan VERSION setiap kali fail berubah. */
-const VERSION = "booking-v1.2.0";
-const SHELL = ["./", "index.html", "admin.html", "services.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
+const VERSION = "studio-raya-v2.1.0";
+const SHELL = ["./", "index.html", "admin.html", "services.js", "vendor/qrcode.js", "vendor/jsqr.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

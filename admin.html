@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Admin — Studio Demo</title>
-<meta name="theme-color" content="#111827">
+<title>Admin — Studio Raya Edition</title>
+<meta name="theme-color" content="#062c22">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm front-desk tool, quick to scan between customers
-   IDEA: the salon's paper day-book: one column per stylist, hours down the side
-   PICTURE: the staff timeline on "Hari ini", coloured by status
-   COLOUR and TYPE: white panels on cool grey, ink text, one blue accent; DM Sans
+   IDEA: the studio's paper day-book: one column per Raya set, hours down the side
+   PICTURE: the set timeline on "Hari ini", coloured by status with 15-min gap strips
+   COLOUR and TYPE: white panels on cool grey, ink text, emerald Raya accent; DM Sans
    LAYOUT: sticky header + scrolling tab row; single column on phone, wider grids on desktop */
-:root{--bg:#f3f4f6;--surface:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--brand:#2563eb;--field:#f9fafb;
+:root{--bg:#f3f5f4;--surface:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--brand:#0f766e;--field:#f9fafb;
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -88,6 +88,7 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px}
 .tl-card span{color:var(--muted);white-space:nowrap}
 .tl-card.done{opacity:.7}
 .tl-block{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,#f3f4f6 0 6px,#e5e7eb 6px 12px);font-size:12px;color:var(--muted);display:grid;place-items:center}
+.tl-buf{position:absolute;left:5px;right:5px;border:1px dashed #d97706;border-top:0;border-radius:0 0 6px 6px;background:repeating-linear-gradient(135deg,#fffbeb 0 5px,#fde68a66 5px 10px);font-size:10px;font-weight:700;color:#92400e;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
 .tl-off{position:absolute;inset:0;background:repeating-linear-gradient(45deg,#fafafa 0 8px,#f3f4f6 8px 16px);display:grid;place-items:center;color:var(--muted);font-weight:700}
 .tl-now{position:absolute;left:0;right:0;height:2px;background:#dc2626;z-index:2;pointer-events:none}
 .tl-now::before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#dc2626}
@@ -137,20 +138,57 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px}
 #toast.show{transform:translate(-50%,0);visibility:visible}
 @media(max-width:600px){.hrow{grid-template-columns:70px 52px 1fr 1fr}.dnav h1{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* QR scanner */
+.qr-cam{position:relative;border-radius:16px;overflow:hidden;background:#0b1220;aspect-ratio:4/3;display:grid;place-items:center;margin:12px 0}
+.qr-cam video{width:100%;height:100%;object-fit:cover;display:block}
+.qr-frame{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.qr-box{width:min(62%,210px);aspect-ratio:1;border:3px solid #f5c451;border-radius:18px;box-shadow:0 0 0 999px rgba(6,44,34,.42);position:relative;overflow:hidden}
+.qr-line{position:absolute;left:8px;right:8px;height:2px;background:#f5c451;box-shadow:0 0 10px #f5c451;animation:qscan 2s ease-in-out infinite}
+@keyframes qscan{0%,100%{top:10%}50%{top:88%}}
+.qr-msg{padding:16px;text-align:center;font-size:14px;color:#e5e7eb}
+.ver-box{padding:12px 14px;border-radius:12px;font-size:14px;margin:10px 0;font-weight:600}
+.ver-ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.ver-warn{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.ver-err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+/* receipt */
+.rcp{background:#fff;color:#111827;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;font:14px/1.45 'DM Sans',system-ui,sans-serif;margin:12px 0}
+.rcp-hd{background:#062c22;color:#fff;padding:18px 16px;text-align:center}
+.rcp-brand{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.rcp-tag{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:#f5c451;color:#062c22;font-size:11px;font-weight:800;letter-spacing:.06em}
+.rcp-sub{font-size:12px;color:#bdd6cc;margin-top:6px}
+.rcp-meta,.rcp-sec,.rcp-tot{padding:12px 16px;border-bottom:1px dashed #e5e7eb}
+.rcp-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:12px;background:#f9fafb}
+.rcp-meta span{display:block;color:#6b7280}.rcp-meta b{color:#111827}
+.rcp-paid{color:#15803d!important}
+.rcp-th{display:flex;justify-content:space-between;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;margin-bottom:6px}
+.rcp-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.rcp-row span{color:#4b5563}.rcp-row b{text-align:right;white-space:nowrap}
+.rcp-grand{font-size:16px;color:#062c22}.rcp-grand span{color:#062c22;font-weight:700}
+.rcp-qr{display:flex;align-items:center;gap:14px;padding:14px 16px;background:#f9fafb;border-bottom:1px dashed #e5e7eb;font-size:13px}
+.rcp-qr small{color:#6b7280}.rcp-qr-img{width:76px;height:76px;border-radius:8px;border:1px solid #e5e7eb;flex:none}
+.rcp-ft{padding:14px 16px;text-align:center;font-size:12px;color:#6b7280}
+@media print{
+  body{background:#fff!important}
+  #app,.scrim,.no-print,#toast{display:none!important}
+  .wrap,.sheet{position:static!important;inset:auto!important;width:auto!important;max-height:none!important;transform:none!important;opacity:1!important;padding:0!important;background:#fff!important;overflow:visible!important}
+  .rcp{border:0;margin:0 auto;max-width:420px}
+}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div class="wrap" id="wrap"><div class="scrim" data-a="close"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/jsqr.js"></script>
 <script src="services.js"></script>
 <script>
 {
-const B=window.BK,{get,put,del,bookings,saveBookings,member,DAY,toMin,toHHMM,ymd,parseYMD,svc,stf,ACTIVE,duration,priceOf,eligible,hoursFor,freeFor,assign,HARI,BULAN,fmtTime,fmtDay,startDT,genCode,seedDemo,award}=B;
+const B=window.BK,{KEYS,get,put,del,bookings,saveBookings,member,DAY,toMin,toHHMM,ymd,parseYMD,svc,stf,ACTIVE,duration,priceOf,eligible,hoursFor,freeFor,assign,HARI,BULAN,fmtTime,fmtDay,startDT,genCode,seedDemo,award,findBookingByQR,ensureReceipt,receiptHTML,receiptText,downloadReceiptPNG}=B;
 const SV=window.SHOP_SERVICES,STAFF=window.SHOP_STAFF,SET=window.SHOP_SETTINGS;
 const PIN='1234';
 const STAT={pending:['Menunggu','#D97706'],confirmed:['Disahkan','#2563EB'],arrived:['Hadir','#7C3AED'],done:['Selesai','#16A34A'],cancelled:['Batal','#6B7280'],noshow:['Tidak hadir','#DC2626']};
-const P={grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',app:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>'};
+const P={qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>',receipt:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h4"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',app:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
@@ -163,8 +201,8 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');cl
 
 /* ---------- auth ---------- */
 let AUTH=false,pin='';
-try{AUTH=sessionStorage.getItem('bk-admin')==='1'}catch(e){}
-function setAuth(v){AUTH=v;try{v?sessionStorage.setItem('bk-admin','1'):sessionStorage.removeItem('bk-admin')}catch(e){}}
+try{AUTH=sessionStorage.getItem(KEYS.admin)==='1'}catch(e){}
+function setAuth(v){AUTH=v;try{v?sessionStorage.setItem(KEYS.admin,'1'):sessionStorage.removeItem(KEYS.admin)}catch(e){}}
 
 /* ---------- state ---------- */
 const S={tab:'today',day:today(),filt:'pending',q:'',sheet:null,wk:null};
@@ -195,8 +233,8 @@ overview(){
   <div class="grid2">
     <div class="card"><b>Temujanji selesai, 7 hari</b><div style="margin-top:10px">${week.map(w=>`<div class="bar"><span>${HARI[parseYMD(w.d).getDay()].slice(0,3)}</span><span><i style="width:${w.n/mx*100}%"></i></span><b>${w.n}</b></div>`).join('')}</div></div>
     <div class="card"><b>Seterusnya hari ini</b>${next.length?next.map(b=>`<button class="li" data-a="bk" data-id="${b.id}" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left">${av(stf(b.staffId))}<span style="flex:1"><b>${esc(b.name)}</b><br><small class="muted">${svc(b.serviceId).name}</small></span><b>${fmtTime(b.start)}</b></button>`).join(''):'<div class="empty">Tiada lagi temujanji hari ini.</div>'}</div>
-    <div class="card"><b>Servis teratas, 30 hari</b><div style="margin-top:10px">${top.map(([id,n])=>`<div class="bar" style="grid-template-columns:120px 1fr 34px"><span>${svc(id).name}</span><span><i style="width:${n/tmx*100}%"></i></span><b>${n}</b></div>`).join('')||'<div class="empty">Tiada data.</div>'}</div></div>
-    <div class="card"><b>Staf hari ini</b>${STAFF.map(p=>`<div class="li">${av(p)}<span style="flex:1"><b>${p.name}</b><br><small class="muted">${p.role}</small></span>${p.off.includes(parseYMD(t).getDay())?'<small class="muted">Cuti</small>':`<b>${sc[p.id]||0}</b>`}</div>`).join('')}</div>
+    <div class="card"><b>Pakej teratas, 30 hari</b><div style="margin-top:10px">${top.map(([id,n])=>`<div class="bar" style="grid-template-columns:120px 1fr 34px"><span>${svc(id).name}</span><span><i style="width:${n/tmx*100}%"></i></span><b>${n}</b></div>`).join('')||'<div class="empty">Tiada data.</div>'}</div></div>
+    <div class="card"><b>Set Studio hari ini</b>${STAFF.map(p=>`<div class="li">${av(p)}<span style="flex:1"><b>${p.name}</b><br><small class="muted">${p.role}</small></span>${p.off.includes(parseYMD(t).getDay())?'<small class="muted">Tutup</small>':`<b>${sc[p.id]||0}</b>`}</div>`).join('')}</div>
   </div>`;
 },
 today(){
@@ -205,26 +243,29 @@ today(){
     <button class="icb" data-a="day" data-id="-1" aria-label="Hari sebelum">${ic('left')}</button>
     <button class="btn ghost" data-a="day" data-id="0">Hari ini</button>
     <button class="icb" data-a="day" data-id="1" aria-label="Hari seterusnya">${ic('right')}</button>
+    <button class="btn ghost" data-a="scan">${ic('qr')}Scan QR</button>
     <button class="btn" data-a="walkin">${ic('plus')}Walk-in</button></div>`;
   if(!shop)return head+`<div class="card empty">Kedai tutup pada hari ini.</div>`;
   const PX=window.innerWidth<700?1.2:1.5,open=shop[0],close=shop[1],H=(close-open)*PX;
   const list=bookings().filter(b=>b.date===d&&b.status!=='cancelled');
-  const blocks=get('bk-blocks-v1',[]).filter(k=>k.date===d);
+  const blocks=get(KEYS.blocks,[]).filter(k=>k.date===d);
+  const buf=Math.max(0,Number(SET.buffer)||0);
   const hrs=[];for(let t=Math.ceil(open/60)*60;t<=close;t+=60)hrs.push(t);
   const lines=hrs.map(t=>`<div class="tl-line" style="top:${(t-open)*PX}px"></div>`).join('');
   const n=new Date(),nm=n.getHours()*60+n.getMinutes(),showNow=d===today()&&nm>=open&&nm<=close;
   const cols=STAFF.map(p=>{
     const off=p.off.includes(dow),mine=list.filter(b=>b.staffId===p.id);
-    return `<div class="tl-col"><div class="tl-head">${av(p)}<span>${p.name}<br><small>${off?'Cuti':mine.length+' temujanji'}</small></span></div>
+    return `<div class="tl-col"><div class="tl-head">${av(p)}<span>${p.name}<br><small>${off?'Tutup':mine.length+' sesi'}</small></span></div>
       <div class="tl-body" style="height:${H}px">${lines}
-      ${off?'<div class="tl-off">Cuti</div>':''}
+      ${off?'<div class="tl-off">Tutup</div>':''}
       ${blocks.filter(k=>k.staffId===p.id||k.staffId==='all').map(k=>`<div class="tl-block" style="top:${(toMin(k.start)-open)*PX}px;height:${(toMin(k.end)-toMin(k.start))*PX}px">${esc(k.label||'Disekat')}</div>`).join('')}
-      ${mine.map(b=>{const top=(toMin(b.start)-open)*PX,h=Math.max(30,(toMin(b.end)-toMin(b.start))*PX-3);
-        return `<button class="tl-card ${b.status==='done'?'done':''}" data-a="bk" data-id="${b.id}" style="top:${top}px;height:${h}px;--c:${STAT[b.status][1]}">${h<44?`<b>${esc(b.name)} · ${fmtTime(b.start)}</b>`:`<b>${esc(b.name)}</b><span>${fmtTime(b.start)} · ${svc(b.serviceId).name}</span>`}</button>`}).join('')}
+      ${mine.map(b=>{const top=(toMin(b.start)-open)*PX,endM=toMin(b.end),h=Math.max(30,(endM-toMin(b.start))*PX-2);
+        const bufEl=buf>0&&b.status!=='noshow'&&endM<close?`<div class="tl-buf" style="top:${(endM-open)*PX}px;height:${Math.min(buf,close-endM)*PX}px">Sela ${buf}m</div>`:'';
+        return `<button class="tl-card ${b.status==='done'?'done':''}" data-a="bk" data-id="${b.id}" style="top:${top}px;height:${h}px;--c:${STAT[b.status][1]}">${h<44?`<b>${esc(b.name)} · ${fmtTime(b.start)}</b>`:`<b>${esc(b.name)}</b><span>${fmtTime(b.start)} · ${svc(b.serviceId).name}</span>`}</button>${bufEl}`}).join('')}
       ${showNow?`<div class="tl-now" style="top:${(nm-open)*PX}px"></div>`:''}</div></div>`}).join('');
   return head+`<div class="tl"><div class="tl-hours"><div class="tl-head" style="padding:0"></div><div class="tl-body" style="height:${H}px">${hrs.map(t=>`<div style="top:${(t-open)*PX}px">${fmtTime(toHHMM(t)).replace(':00','')}</div>`).join('')}</div></div>
     <div class="tl-scroll"><div class="tl-cols">${cols}</div></div></div>
-    <div class="legend">${Object.keys(STAT).filter(k=>k!=='cancelled').map(k=>`<span style="--c:${STAT[k][1]}"><i></i>${STAT[k][0]}</span>`).join('')}<span>Ketik kad untuk tukar status</span></div>`;
+    <div class="legend">${Object.keys(STAT).filter(k=>k!=='cancelled').map(k=>`<span style="--c:${STAT[k][1]}"><i></i>${STAT[k][0]}</span>`).join('')}${buf?`<span><i style="background:#fde68a;border:1px dashed #d97706"></i>Sela ${buf}m</span>`:''}<span>Ketik kad untuk tukar status</span></div>`;
 },
 bookings(){
   const t=today(),all=bookings();
@@ -248,13 +289,9 @@ settings(){
     <input type="time" class="in" id="b${d}" value="${h[d]?h[d][1]:'20:00'}" step="900" aria-label="Tutup"></div>`).join('')}</div>
   <h2>Slot & tempahan</h2><div class="card fgrid">
     <div><label class="f" for="slotStep">Grid slot</label>${sel('slotStep',SET.slotStep,[10,15,20,30],' min')}</div>
-    <div><label class="f" for="buffer">Rehat antara temujanji</label>${sel('buffer',SET.buffer,[0,5,10,15,20,30],' min')}</div>
+    <div><label class="f" for="buffer">Jarak (sela) antara sesi</label>${sel('buffer',SET.buffer,[0,5,10,15,20,30],' min')}</div>
     <div><label class="f" for="leadMin">Tempahan paling awal</label>${sel('leadMin',SET.leadMin,[0,30,60,120,240],' min dari sekarang')}</div>
-    <div><label class="f" for="cancelHours">Batal percuma sebelum</label>${sel('cancelHours',SET.cancelHours,[2,6,12,24,48],' jam')}</div>
-  </div>
-  <h2>Loyalti</h2><div class="card fgrid">
-    <div><label class="f" for="stampTarget">Cap untuk 1 servis percuma</label>${sel('stampTarget',SET.stampTarget,[5,6,8,10,12])}</div>
-    <div><label class="f" for="pointsPerRM">Point setiap RM1</label>${sel('pointsPerRM',SET.pointsPerRM,[1,2,5,10])}</div>
+    <div><label class="f" for="cancelHours">Tukar/batal percuma sebelum</label>${sel('cancelHours',SET.cancelHours,[2,6,12,24,48],' jam')}</div>
   </div>
   <h2>Cuti umum</h2><div class="card"><div class="wrapr" id="hol">${(SET.holidays||[]).map(x=>`<span class="chip on" style="display:inline-flex;align-items:center;gap:6px">${x}<button data-a="delHol" data-id="${x}" aria-label="Buang" style="border:0;background:none;color:#fff;padding:0 2px">${ic('x')}</button></span>`).join('')||'<span class="muted">Tiada.</span>'}</div>
     <div class="row" style="margin-top:12px"><input type="date" class="in" id="newHol"><button class="btn ghost" data-a="addHol">Tambah</button></div></div>
@@ -266,11 +303,81 @@ function rowHTML(b){
   const s=svc(b.serviceId),p=stf(b.staffId);
   const acts=b.status==='pending'?`<button class="btn" data-a="st" data-id="${b.id}" data-s="confirmed">${b.payStatus==='pending'?'Sahkan bayaran':'Sahkan'}</button><button class="btn ghost" data-a="st" data-id="${b.id}" data-s="cancelled">Tolak</button>`
     :b.status==='confirmed'?`<button class="btn violet" data-a="st" data-id="${b.id}" data-s="arrived">Hadir</button><button class="btn ghost" data-a="st" data-id="${b.id}" data-s="noshow">Tidak hadir</button>`
-    :b.status==='arrived'?`<button class="btn green" data-a="st" data-id="${b.id}" data-s="done">Selesai</button>`:'';
+    :b.status==='arrived'?`<button class="btn green" data-a="doneRcp" data-id="${b.id}">${ic('receipt')}Selesai &amp; Resit</button>`
+    :b.status==='done'?`<button class="btn green" data-a="rcp" data-id="${b.id}">${ic('receipt')}Jana Resit</button>`:'';
   return `<div class="card bk"><div><div class="row" style="flex-wrap:wrap"><b>${esc(b.name)}</b>${badge(b.status)}${b.source==='walkin'?'<small class="muted">walk-in</small>':''}</div>
     <small class="muted">${s.name}${b.extras.length?' + '+b.extras.length:''} · ${p?p.name:'-'} · ${fmtDay(b.date)}, ${fmtTime(b.start)}</small><br>
     <small class="muted">Kod ${b.code} · ${esc(b.phone)}${b.pay==='duitnow'?` · DuitNow ${b.payStatus==='pending'?'(bukti menunggu semakan)':b.payStatus==='verified'?'(disahkan)':''}`:''}</small></div>
     <b>${money(b.price)}</b><div class="acts">${acts}<button class="btn ghost" data-a="bk" data-id="${b.id}">Butiran</button></div></div>`;
+}
+
+/* ---------- scanner state ---------- */
+let scanStream=null,scanRaf=0,scanCanvas=null;
+function stopScan(){
+  if(scanRaf){cancelAnimationFrame(scanRaf);scanRaf=0}
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
+}
+function handleScanValue(raw){
+  stopScan();
+  const b=findBookingByQR(raw);
+  if(!b){
+    S.sheet={type:'scan',err:`Tempahan tidak dijumpai untuk "${raw}". Cuba semak kod 4 aksara atau ID tempahan.`};
+    renderSheet();return;
+  }
+  S.sheet={type:'scan',foundId:b.id};
+  renderSheet();
+}
+function startScanCam(){
+  stopScan();
+  const vid=$('#qrVideo'),msg=$('#qrMsg');
+  if(!vid)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    if(msg)msg.innerHTML='Kamera tidak disokong pada pelayar ini.<br>Guna <b>Muat naik gambar QR</b> atau <b>Kod manual</b> di bawah.';
+    return;
+  }
+  if(typeof window.jsQR!=='function'){
+    if(msg)msg.textContent='Pembaca QR tidak dapat dimuat.';
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}}).then(stream=>{
+    if(!S.sheet||S.sheet.type!=='scan'||S.sheet.foundId){stream.getTracks().forEach(t=>t.stop());return}
+    scanStream=stream;vid.srcObject=stream;vid.setAttribute('playsinline',true);vid.play().catch(()=>{});
+    if(msg)msg.style.display='none';
+    if(!scanCanvas)scanCanvas=document.createElement('canvas');
+    const ctx=scanCanvas.getContext('2d',{willReadFrequently:true});
+    const tick=()=>{
+      if(!scanStream||!S.sheet||S.sheet.type!=='scan'||S.sheet.foundId)return;
+      if(vid.readyState>=2&&vid.videoWidth){
+        scanCanvas.width=vid.videoWidth;scanCanvas.height=vid.videoHeight;
+        ctx.drawImage(vid,0,0,scanCanvas.width,scanCanvas.height);
+        const img=ctx.getImageData(0,0,scanCanvas.width,scanCanvas.height);
+        const res=window.jsQR(img.data,img.width,img.height,{inversionAttempts:'dontInvert'});
+        if(res&&res.data){handleScanValue(res.data);return}
+      }
+      scanRaf=requestAnimationFrame(tick);
+    };
+    scanRaf=requestAnimationFrame(tick);
+  }).catch(()=>{
+    if(msg)msg.innerHTML='Akses kamera ditolak atau tiada kamera.<br>Guna <b>Muat naik gambar QR</b> atau <b>Kod manual</b> di bawah.';
+  });
+}
+function decodeQRFile(file){
+  if(!file||typeof window.jsQR!=='function')return toast('Pembaca QR tidak tersedia');
+  const url=URL.createObjectURL(file);
+  const img=new Image();
+  img.onload=()=>{
+    const cv=document.createElement('canvas');
+    const scale=Math.min(1,1200/Math.max(img.width,img.height));
+    cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
+    const ctx=cv.getContext('2d');ctx.drawImage(img,0,0,cv.width,cv.height);
+    const data=ctx.getImageData(0,0,cv.width,cv.height);
+    const res=window.jsQR(data.data,data.width,data.height);
+    URL.revokeObjectURL(url);
+    if(res&&res.data)handleScanValue(res.data);
+    else toast('Kod QR tidak dikesan dalam gambar ini');
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('Gagal membaca fail gambar')};
+  img.src=url;
 }
 
 /* ---------- sheets ---------- */
@@ -279,17 +386,64 @@ bk(){
   const b=bookings().find(x=>x.id===S.sheet.id);if(!b)return'';const s=svc(b.serviceId),p=stf(b.staffId);
   const wa=String(b.phone||'').replace(/\D/g,'').replace(/^0/,'60');
   const btn=(st,l,c='')=>`<button class="btn ${c} full" data-a="st" data-id="${b.id}" data-s="${st}">${l}</button>`;
-  const acts={pending:btn('confirmed',b.payStatus==='pending'?'Sahkan bayaran & tempahan':'Sahkan tempahan')+btn('cancelled','Tolak','ghost'),
+  const acts={pending:btn('confirmed',b.payStatus==='pending'?'Sahkan bayaran & tempahan':'Sahkan tempahan')+btn('arrived','Sahkan Hadir (QR/Kaunter)','violet')+btn('cancelled','Tolak','ghost'),
     confirmed:btn('arrived','Daftar masuk (Hadir)','violet')+btn('noshow','Tidak hadir','ghost')+btn('cancelled','Batal','ghost'),
-    arrived:btn('done','Selesai: beri cap & point','green')+btn('cancelled','Batal','ghost'),done:'',cancelled:'',noshow:''}[b.status];
+    arrived:`<button class="btn green full" data-a="doneRcp" data-id="${b.id}">${ic('receipt')}Selesai &amp; Jana Resit</button>`+btn('cancelled','Batal','ghost'),
+    done:`<button class="btn green full" data-a="rcp" data-id="${b.id}">${ic('receipt')}Jana / Lihat Resit</button>`,
+    cancelled:'',noshow:''}[b.status];
   return `<div class="row"><b style="font-size:20px;flex:1">${esc(b.name)}</b><button class="icb" data-a="close" aria-label="Tutup">${ic('x')}</button></div>
   <div class="row" style="margin-top:6px">${badge(b.status)}<small class="muted">#${b.id} · kod ${b.code}</small></div>
-  <div class="kv"><span>Servis</span><b>${s.name}</b>${b.extras.length?`<span>Tambahan</span><b>${b.extras.map(e=>s.extras.find(x=>x.id===e)?.name).join(', ')}</b>`:''}
-  <span>Staf</span><b>${p?p.name:'-'}</b><span>Tarikh</span><b>${fmtDay(b.date)}</b><span>Masa</span><b>${fmtTime(b.start)} – ${fmtTime(b.end)}</b>
+  <div class="kv"><span>Pakej</span><b>${s.name}</b>${b.extras.length?`<span>Tambahan</span><b>${b.extras.map(e=>s.extras.find(x=>x.id===e)?.name).join(', ')}</b>`:''}
+  <span>Set Studio</span><b>${p?p.name:'-'}</b><span>Tarikh</span><b>${fmtDay(b.date)}</b><span>Masa Sesi</span><b>${fmtTime(b.start)} – ${fmtTime(b.end)}</b>
+  <span>Sela kemas</span><b>${SET.buffer} min (seterusnya ${fmtTime(toHHMM(toMin(b.end)+SET.buffer))})</b>
+  ${b.checkedInAt?`<span>Daftar masuk</span><b>${new Date(b.checkedInAt).toLocaleTimeString('ms-MY',{hour:'numeric',minute:'2-digit',hour12:true})}</b>`:''}
+  ${b.receiptNo?`<span>No. Resit</span><b>${esc(b.receiptNo)}</b>`:''}
   <span>Harga</span><b>${money(b.price)}</b>${b.deposit?`<span>Deposit</span><b>${money(b.deposit)}</b>`:''}
-  <span>Bayaran</span><b>${b.pay==='duitnow'?'DuitNow'+(b.payStatus==='pending'?' · menunggu semakan':b.payStatus==='verified'?' · disahkan':''):'Di kedai'}</b>
+  <span>Bayaran</span><b>${b.pay==='duitnow'?'DuitNow'+(b.payStatus==='pending'?' · menunggu semakan':b.payStatus==='verified'?' · disahkan':''):'Di studio'}</b>
   <span>Telefon</span><b>${esc(b.phone)}</b>${b.note?`<span>Nota</span><b>${esc(b.note)}</b>`:''}<span>Sumber</span><b>${b.source==='walkin'?'Walk-in':'App'}</b></div>
   <div style="display:grid;gap:8px">${acts}${wa?`<a class="btn ghost full" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp pelanggan</a>`:''}</div>`;
+},
+scan(){
+  if(S.sheet.foundId){
+    const b=bookings().find(x=>x.id===S.sheet.foundId);
+    if(b){
+      const s=svc(b.serviceId),p=stf(b.staffId);
+      const banner=b.status==='confirmed'?'<div class="ver-box ver-ok">Kod QR sah — sedia untuk pengesahan kehadiran.</div>'
+        :b.status==='pending'?'<div class="ver-box ver-warn">Kod QR sah — tempahan/bayaran masih menunggu semakan.</div>'
+        :b.status==='arrived'?'<div class="ver-box ver-ok">Pelanggan sudah didaftar masuk (Hadir).</div>'
+        :b.status==='done'?'<div class="ver-box ver-ok">Sesi ini telah selesai. Anda boleh jana resit sekarang.</div>'
+        :'<div class="ver-box ver-err">Tempahan ini berstatus batal / tidak hadir.</div>';
+      const cta=b.status==='confirmed'?`<button class="btn violet full" data-a="checkIn" data-id="${b.id}">Sahkan Kehadiran (Hadir)</button>`
+        :b.status==='pending'?`<button class="btn violet full" data-a="checkIn" data-id="${b.id}">Sahkan Hadir &amp; Bayaran</button>`
+        :b.status==='arrived'?`<button class="btn green full" data-a="doneRcp" data-id="${b.id}">${ic('receipt')}Selesai &amp; Jana Resit</button>`
+        :b.status==='done'?`<button class="btn green full" data-a="rcp" data-id="${b.id}">${ic('receipt')}Jana / Lihat Resit</button>`:'';
+      return `<div class="row"><b style="font-size:20px;flex:1">Pengesahan QR</b><button class="icb" data-a="close" aria-label="Tutup">${ic('x')}</button></div>
+      ${banner}
+      <div class="kv"><span>Pelanggan</span><b>${esc(b.name)}</b><span>Status</span><b>${STAT[b.status][0]}</b>
+      <span>Pakej</span><b>${s.name}</b><span>Set Studio</span><b>${p?p.name:'-'}</b>
+      <span>Tarikh & Masa</span><b>${fmtDay(b.date)}, ${fmtTime(b.start)} – ${fmtTime(b.end)}</b>
+      <span>Kod</span><b>#${b.id} · ${b.code}</b><span>Jumlah</span><b>${money(b.price)}</b>
+      <span>Bayaran</span><b>${b.pay==='duitnow'?'DuitNow'+(b.payStatus==='pending'?' (belum disahkan)':' (disahkan)'):'Di studio'}</b></div>
+      <div style="display:grid;gap:8px">${cta}<button class="btn ghost full" data-a="scan">Imbas QR lain</button></div>`;
+    }
+  }
+  return `<div class="row"><b style="font-size:20px;flex:1">Imbas QR Pelanggan</b><button class="icb" data-a="close" aria-label="Tutup">${ic('x')}</button></div>
+  <p class="muted" style="margin:6px 0 0"><small>Arahkan kamera ke kod QR tempahan pelanggan untuk mengesahkan kehadiran.</small></p>
+  ${S.sheet.err?`<div class="ver-box ver-err">${esc(S.sheet.err)}</div>`:''}
+  <div class="qr-cam"><video id="qrVideo" muted></video><div class="qr-frame"><div class="qr-box"><div class="qr-line"></div></div></div><div class="qr-msg" id="qrMsg" style="position:relative;z-index:2;background:rgba(11,18,32,.72);border-radius:12px">Membuka kamera...</div></div>
+  <label class="btn ghost full" style="cursor:pointer;margin-bottom:10px">Muat naik gambar / tangkap layar QR<input type="file" id="qrFile" accept="image/*" hidden></label>
+  <form id="qrManualForm" class="row" style="gap:8px"><input class="in" id="qrManual" placeholder="Atau taip kod (cth: ABCD / RY1011)" autocomplete="off"><button class="btn" type="submit">Cari</button></form>`;
+},
+receipt(){
+  const b=bookings().find(x=>x.id===S.sheet.id);if(!b)return'<div class="empty">Rekod tidak dijumpai.</div>';
+  const wa=String(b.phone||'').replace(/\D/g,'').replace(/^0/,'60');
+  const waHref=wa?`https://wa.me/${wa}?text=${encodeURIComponent(receiptText(b))}`:'';
+  return `<div class="row no-print"><b style="font-size:20px;flex:1">Resit Rasmi</b><button class="icb" data-a="close" aria-label="Tutup">${ic('x')}</button></div>
+  ${receiptHTML(b)}
+  <div class="no-print" style="display:grid;gap:8px;margin-top:10px">
+    <div class="row" style="gap:8px"><button class="btn" style="flex:1" data-a="printRcp">Cetak / PDF</button><button class="btn ghost" style="flex:1" data-a="dlRcp" data-id="${b.id}">Muat Turun PNG</button></div>
+    <div class="row" style="gap:8px">${waHref?`<a class="btn green" style="flex:1" href="${waHref}" target="_blank" rel="noopener">Hantar WhatsApp</a>`:''}<button class="btn ghost" style="flex:1" data-a="copyRcp" data-id="${b.id}">Salin Teks</button></div>
+  </div>`;
 },
 walkin(){
   const w=S.wk,s=svc(w.serviceId),dur=duration(w.serviceId,[]),d=today(),shop=hoursFor(d,null);
@@ -297,10 +451,10 @@ walkin(){
   const n=new Date(),now=n.getHours()*60+n.getMinutes(),out=[];
   if(shop)for(let t=Math.max(shop[0],Math.ceil(now/SET.slotStep)*SET.slotStep);t+dur<=shop[1]&&out.length<12;t+=SET.slotStep)if(pool.some(p=>freeFor(d,p,t,dur)))out.push(toHHMM(t));
   if(w.start&&!out.includes(w.start))w.start=null;
-  return `<div class="row"><b style="font-size:20px;flex:1">Walk-in</b><button class="icb" data-a="close" aria-label="Tutup">${ic('x')}</button></div>
-  <label class="f" for="wSvc">Servis</label><select class="in" id="wSvc">${SV.map(x=>`<option value="${x.id}" ${x.id===w.serviceId?'selected':''}>${x.name} · ${x.dur} min · RM${x.price}</option>`).join('')}</select>
-  <label class="f" for="wStaff">Staf</label><select class="in" id="wStaff"><option value="any">Mana-mana staf yang bebas</option>${eligible(w.serviceId).map(p=>`<option value="${p.id}" ${p.id===w.staffId?'selected':''}>${p.name}</option>`).join('')}</select>
-  <label class="f">Masa (hari ini)</label>${out.length?`<div class="slots">${out.map(t=>`<button class="slot ${t===w.start?'on':''}" data-a="wSlot" data-id="${t}">${fmtTime(t)}</button>`).join('')}</div>`:'<div class="card empty" style="padding:16px">Tiada slot kosong lagi hari ini.</div>'}
+  return `<div class="row"><b style="font-size:20px;flex:1">Walk-in Studio Raya</b><button class="icb" data-a="close" aria-label="Tutup">${ic('x')}</button></div>
+  <label class="f" for="wSvc">Pakej Raya</label><select class="in" id="wSvc">${SV.map(x=>`<option value="${x.id}" ${x.id===w.serviceId?'selected':''}>${x.name} · ${x.dur} min · RM${x.price}</option>`).join('')}</select>
+  <label class="f" for="wStaff">Set Studio</label><select class="in" id="wStaff"><option value="any">Mana-mana set kosong</option>${eligible(w.serviceId).map(p=>`<option value="${p.id}" ${p.id===w.staffId?'selected':''}>${p.name}</option>`).join('')}</select>
+  <label class="f">Masa (hari ini · auto sela ${SET.buffer}m)</label>${out.length?`<div class="slots">${out.map(t=>`<button class="slot ${t===w.start?'on':''}" data-a="wSlot" data-id="${t}">${fmtTime(t)}</button>`).join('')}</div>`:'<div class="card empty" style="padding:16px">Tiada slot kosong lagi hari ini.</div>'}
   <label class="f" for="wName">Nama pelanggan</label><input class="in" id="wName" value="${esc(w.name)}" placeholder="Pilihan">
   <label class="f" for="wPhone">Telefon</label><input class="in" id="wPhone" value="${esc(w.phone)}" inputmode="tel" placeholder="Pilihan">
   <button class="btn full" data-a="wSave" style="margin-top:16px" ${w.start?'':'disabled'}>Simpan walk-in · ${s.name}</button>`;
@@ -308,7 +462,7 @@ walkin(){
 
 /* ---------- render ---------- */
 function renderPin(){
-  $('#app').innerHTML=`<div class="pin"><div class="pin-box"><div class="logo" style="font-size:30px">studio.<span>ADMIN</span></div>
+  $('#app').innerHTML=`<div class="pin"><div class="pin-box"><div class="logo" style="font-size:28px">studio raya.<span>ADMIN</span></div>
     <p class="muted">Masukkan PIN untuk log masuk.<br><small>PIN demo: 1234</small></p>
     <div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?'on':''}"></i>`).join('')}</div>
     <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="k" data-id="${n}">${n}</button>`).join('')}<span></span><button data-a="k" data-id="0">0</button><button data-a="k" data-id="del" aria-label="Padam">⌫</button></div>
@@ -317,21 +471,29 @@ function renderPin(){
 function render(){
   if(!AUTH)return renderPin();
   const pend=bookings().filter(b=>b.status==='pending').length;
-  $('#app').innerHTML=`<header class="hd"><div class="hd-top"><span class="logo">studio.<span>ADMIN</span></span><span class="sp"></span>
+  $('#app').innerHTML=`<header class="hd"><div class="hd-top"><span class="logo">studio raya.<span>ADMIN</span></span><span class="sp"></span>
+    <button class="icb" data-a="scan" aria-label="Imbas QR pelanggan" title="Imbas QR">${ic('qr')}</button>
     <a class="icb" href="./" aria-label="Buka app pelanggan" title="App pelanggan">${ic('app')}</a><button class="icb" data-a="logout" aria-label="Log keluar" title="Log keluar">${ic('out')}</button></div>
     <nav class="tabs">${TABS.map(([k,l])=>`<button class="tab ${S.tab===k?'on':''}" data-a="tab" data-id="${k}">${l}${k==='bookings'&&pend?`<span class="cnt">${pend}</span>`:''}</button>`).join('')}</nav></header>
     <main>${V[S.tab]()}</main>`;
 }
-function renderSheet(){if(S.sheet)$('#sheet').innerHTML=SH[S.sheet.type]()}
-function openSheet(type,x={}){S.sheet={type,...x};renderSheet();requestAnimationFrame(()=>$('#wrap').classList.add('open'))}
-function closeSheet(){S.sheet=null;$('#wrap').classList.remove('open')}
+function renderSheet(){
+  if(!S.sheet)return;
+  $('#sheet').innerHTML=SH[S.sheet.type]();
+  if(S.sheet.type==='scan'&&!S.sheet.foundId)startScanCam();
+  else stopScan();
+}
+function openSheet(type,x={}){stopScan();S.sheet={type,...x};renderSheet();requestAnimationFrame(()=>$('#wrap').classList.add('open'))}
+function closeSheet(){stopScan();S.sheet=null;$('#wrap').classList.remove('open')}
 
 function setStatus(id,st){
   const all=bookings(),b=all.find(x=>x.id===id);if(!b)return;
-  b.status=st;if(st==='confirmed'&&b.pay==='duitnow')b.payStatus='verified';
-  if(st==='done')award(b);
+  b.status=st;
+  if((st==='confirmed'||st==='arrived')&&b.pay==='duitnow')b.payStatus='verified';
+  if(st==='arrived'&&!b.checkedInAt)b.checkedInAt=Date.now();
+  if(st==='done'){ensureReceipt(b);award(b)}
   saveBookings(all);
-  toast({confirmed:'Tempahan disahkan',arrived:'Pelanggan daftar masuk',done:'Selesai: cap & point diberi',noshow:'Ditanda tidak hadir',cancelled:'Tempahan dibatalkan'}[st]);
+  toast({confirmed:'Tempahan disahkan',arrived:'Kehadiran pelanggan disahkan (Hadir)',done:'Sesi selesai & resit sedia dijana',noshow:'Ditanda tidak hadir',cancelled:'Tempahan dibatalkan'}[st]);
   render();if(S.sheet)renderSheet();
 }
 function csv(){
@@ -354,32 +516,40 @@ document.addEventListener('click',e=>{
     case'day':S.day=id==='0'?today():addDays(S.day,+id);render();break;
     case'filt':S.filt=id;render();break;
     case'bk':openSheet('bk',{id});break;
+    case'scan':openSheet('scan');break;
+    case'checkIn':setStatus(id,'arrived');break;
+    case'doneRcp':{const all=bookings(),b=all.find(x=>x.id===id);if(!b)break;b.status='done';if(b.pay==='duitnow')b.payStatus='verified';ensureReceipt(b);award(b);saveBookings(all);render();openSheet('receipt',{id});toast('Sesi selesai — resit dijana');break}
+    case'rcp':{const all=bookings(),b=all.find(x=>x.id===id);if(!b)break;if(ensureReceipt(b))saveBookings(all);openSheet('receipt',{id});break}
+    case'printRcp':window.print();break;
+    case'dlRcp':{const b=bookings().find(x=>x.id===id);if(b){downloadReceiptPNG(b);toast('Resit PNG dimuat turun')}break}
+    case'copyRcp':{const b=bookings().find(x=>x.id===id);if(b)navigator.clipboard.writeText(receiptText(b)).then(()=>toast('Teks resit disalin'),()=>toast('Tidak dapat menyalin'));break}
     case'close':closeSheet();break;
     case'st':setStatus(id,t.dataset.s);break;
     case'csv':csv();break;
     case'walkin':S.wk={serviceId:SV[0].id,staffId:'any',start:null,name:'',phone:''};openSheet('walkin');break;
     case'wSlot':S.wk.start=id;renderSheet();break;
     case'wSave':{const w=S.wk,d=today(),ex=[],end=toHHMM(toMin(w.start)+duration(w.serviceId,ex));
-      const sid=w.staffId==='any'?assign(d,w.serviceId,ex,w.start):w.staffId;if(!sid){toast('Slot baru sahaja diambil');renderSheet();break}
-      const all=bookings();all.push({id:'W'+Date.now().toString().slice(-6),code:genCode(4),memberId:'walkin',name:w.name.trim()||'Walk-in',phone:w.phone.trim(),serviceId:w.serviceId,extras:ex,staffId:sid,date:d,start:w.start,end,price:priceOf(w.serviceId,ex),deposit:0,pay:'counter',payStatus:'none',status:'arrived',note:'',source:'walkin',createdAt:Date.now()});
-      saveBookings(all);closeSheet();S.tab='today';S.day=d;render();toast('Walk-in disimpan bersama '+stf(sid).name);break}
+      const sid=w.staffId==='any'?assign(d,w.serviceId,ex,w.start):w.staffId;if(!sid){toast('Slot baru sahaja diambil atau dalam sela '+SET.buffer+'m');renderSheet();break}
+      const all=bookings();all.push({id:'RW'+Date.now().toString().slice(-6),code:genCode(4),memberId:'walkin',name:w.name.trim()||'Walk-in',phone:w.phone.trim(),serviceId:w.serviceId,extras:ex,staffId:sid,date:d,start:w.start,end,price:priceOf(w.serviceId,ex),deposit:0,pay:'counter',payStatus:'none',status:'arrived',note:'',source:'walkin',createdAt:Date.now()});
+      saveBookings(all);closeSheet();S.tab='today';S.day=d;render();toast('Walk-in disimpan di '+stf(sid).name);break}
     case'saveSet':{const o={hours:{}};for(let d=0;d<7;d++){o.hours[d]=$('#o'+d).checked?[$('#a'+d).value,$('#b'+d).value]:null;
         if(o.hours[d]&&o.hours[d][0]>=o.hours[d][1]){toast(HARI[d]+': waktu tutup mesti selepas buka');return}}
-      ['slotStep','buffer','leadMin','cancelHours','stampTarget','pointsPerRM'].forEach(k=>o[k]=+$('#'+k).value);o.holidays=SET.holidays||[];
-      put('bk-settings-v1',o);Object.assign(SET,o);toast('Tetapan disimpan');break}
-    case'resetSet':del('bk-settings-v1');toast('Tetapan asal dipulihkan');setTimeout(()=>location.reload(),600);break;
+      ['slotStep','buffer','leadMin','cancelHours'].forEach(k=>o[k]=+$('#'+k).value);o.holidays=SET.holidays||[];
+      put(KEYS.settings,o);Object.assign(SET,o);toast('Tetapan disimpan');break}
+    case'resetSet':del(KEYS.settings);toast('Tetapan asal dipulihkan');setTimeout(()=>location.reload(),600);break;
     case'addHol':{const v=$('#newHol').value;if(!v)return;SET.holidays=[...new Set([...(SET.holidays||[]),v])].sort();render();toast('Tekan Simpan tetapan untuk simpan');break}
     case'delHol':SET.holidays=(SET.holidays||[]).filter(x=>x!==id);render();toast('Tekan Simpan tetapan untuk simpan');break;
-    case'seed':seedDemo(true);render();toast('Data demo diisi semula');break;
+    case'seed':seedDemo(true);render();toast('Data demo Raya diisi semula');break;
   }
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){S.q=e.target.value;const l=$('#bkList');if(l){const tmp=document.createElement('div');tmp.innerHTML=V.bookings();l.innerHTML=tmp.querySelector('#bkList').innerHTML}}
   if(e.target.id==='wName')S.wk.name=e.target.value;if(e.target.id==='wPhone')S.wk.phone=e.target.value;
 });
-document.addEventListener('change',e=>{if(e.target.id==='wSvc'){S.wk.serviceId=e.target.value;S.wk.staffId='any';S.wk.start=null;renderSheet()}if(e.target.id==='wStaff'){S.wk.staffId=e.target.value;S.wk.start=null;renderSheet()}});
+document.addEventListener('change',e=>{if(e.target.id==='wSvc'){S.wk.serviceId=e.target.value;S.wk.staffId='any';S.wk.start=null;renderSheet()}if(e.target.id==='wStaff'){S.wk.staffId=e.target.value;S.wk.start=null;renderSheet()}if(e.target.id==='qrFile'&&e.target.files[0]){decodeQRFile(e.target.files[0]);e.target.value=''}});
+document.addEventListener('submit',e=>{if(e.target.id==='qrManualForm'){e.preventDefault();const v=($('#qrManual')?.value||'').trim();if(v)handleScanValue(v)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)closeSheet();if(!AUTH&&/^[0-9]$/.test(e.key)){const b=document.querySelector(`[data-a="k"][data-id="${e.key}"]`);b&&b.click()}if(!AUTH&&e.key==='Backspace'){const b=document.querySelector('[data-a="k"][data-id="del"]');b&&b.click()}});
-window.addEventListener('storage',e=>{if(!e.key||!e.key.startsWith('bk-'))return;if(e.key==='bk-bookings-v1'&&AUTH){const before=+(e.oldValue?JSON.parse(e.oldValue).length:0),after=+(e.newValue?JSON.parse(e.newValue).length:0);if(after>before)toast('Tempahan baharu masuk')}
+window.addEventListener('storage',e=>{if(!e.key||!e.key.startsWith('raya-'))return;if(e.key===KEYS.bookings&&AUTH){const before=+(e.oldValue?JSON.parse(e.oldValue).length:0),after=+(e.newValue?JSON.parse(e.newValue).length:0);if(after>before)toast('Tempahan baharu masuk')}
   if(AUTH&&S.tab!=='settings')render();if(S.sheet)renderSheet()});
 window.addEventListener('resize',()=>{if(AUTH&&S.tab==='today'){clearTimeout(window._rz);window._rz=setTimeout(render,200)}});
 
