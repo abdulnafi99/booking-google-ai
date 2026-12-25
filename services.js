@@ -37,7 +37,7 @@ const DEFAULT_SERVICES=JSON.parse(JSON.stringify(window.SHOP_SERVICES));
 const DEFAULT_STAFF=JSON.parse(JSON.stringify(window.SHOP_STAFF));
 
 /* Kunci storan khusus edisi Raya */
-const KEYS={bookings:'raya-bookings-v1',member:'raya-member-v1',blocks:'raya-blocks-v1',settings:'raya-settings-v1',services:'raya-services-v1',staff:'raya-staff-v1',theme:'raya-theme-v1',admin:'raya-admin-v1'};
+const KEYS={bookings:'raya-bookings-v1',member:'raya-member-v1',blocks:'raya-blocks-v1',settings:'raya-settings-v1',services:'raya-services-v1',staff:'raya-staff-v1',locks:'raya-locks-v1',holder:'raya-holder-v1',theme:'raya-theme-v1',admin:'raya-admin-v1'};
 
 /* Tetapan, pakej & set studio yang disimpan oleh admin (localStorage) menindih nilai di atas */
 try{Object.assign(window.SHOP_SETTINGS,JSON.parse(localStorage.getItem(KEYS.settings)||'{}'))}catch(e){}
@@ -62,6 +62,92 @@ function resetStaff(){del(KEYS.staff);const copy=JSON.parse(JSON.stringify(DEFAU
 function reloadStaff(){const saved=get(KEYS.staff,null);const next=Array.isArray(saved)&&saved.length?saved:DEFAULT_STAFF;STAFF.splice(0,STAFF.length,...JSON.parse(JSON.stringify(next)))}
 const member=()=>get(KEYS.member,{id:'m1',name:'Aisyah',phone:'012-345 6789',points:0,stamps:0,history:[]});
 
+/* ================= 10-minute temporary slot locks ================= */
+const LOCK_TTL_MS=10*60*1000;
+let SERVER_LOCKS=null,CLOCK_OFFSET=0,MEM_HOLDER='';
+function holderId(){
+  if(MEM_HOLDER)return MEM_HOLDER;
+  try{
+    let h=sessionStorage.getItem(KEYS.holder);
+    if(!h){h='H'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem(KEYS.holder,h)}
+    MEM_HOLDER=h;return h;
+  }catch(e){MEM_HOLDER='H'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);return MEM_HOLDER}
+}
+const lockNow=()=>Date.now()+CLOCK_OFFSET;
+const fmtLockLeft=exp=>{const s=Math.max(0,Math.ceil((exp-lockNow())/1000));return pad(Math.floor(s/60))+':'+pad(s%60)};
+function locks(){
+  const now=lockNow();
+  const raw=Array.isArray(SERVER_LOCKS)?SERVER_LOCKS:get(KEYS.locks,[]);
+  const active=(Array.isArray(raw)?raw:[]).filter(l=>l&&l.expiresAt>now);
+  if(Array.isArray(SERVER_LOCKS)&&active.length!==SERVER_LOCKS.length)SERVER_LOCKS=active;
+  if(Array.isArray(raw)&&active.length!==raw.length)put(KEYS.locks,active);
+  return active;
+}
+function saveLocalLocks(list){
+  const now=lockNow();
+  const active=(Array.isArray(list)?list:[]).filter(l=>l&&l.expiresAt>now);
+  SERVER_LOCKS=active;put(KEYS.locks,active);return active;
+}
+async function syncLocksFromServer(){
+  if(typeof fetch!=='function')return locks();
+  try{
+    const r=await fetch('/api/locks',{cache:'no-store'});
+    if(!r.ok)return locks();
+    const d=await r.json();
+    if(typeof d.now==='number')CLOCK_OFFSET=d.now-Date.now();
+    if(Array.isArray(d.locks))return saveLocalLocks(d.locks);
+  }catch(e){}
+  return locks();
+}
+function otherLocks(ignLockId,includeOwn){
+  const me=holderId();
+  return locks().filter(l=>{
+    if(ignLockId&&l.id===ignLockId)return false;
+    if(!includeOwn&&l.holderId===me)return false;
+    return true;
+  });
+}
+async function acquireLock({date,serviceId,extras,staffId,start,resId,prevLockId}){
+  const dur=duration(serviceId,extras);if(!dur)return{ok:false,error:'Pakej tidak sah.'};
+  const end=toHHMM(toMin(start)+dur),buf=Math.max(0,Number(SET.buffer)||0);
+  const s=svc(serviceId),me=holderId();
+  const targetId=staffId==='any'?assign(date,serviceId,extras,start,resId,prevLockId):staffId;
+  if(!targetId)return{ok:false,error:'Slot ini baru sahaja ditempah atau sedang dikunci pelanggan lain.'};
+  const payload={lockId:prevLockId||'',holderId:me,date,staffId:targetId,start,end,buffer:buf,serviceId:serviceId||'',serviceName:s?.name||serviceId||'',label:s?.name||'Tempahan Raya'};
+  if(typeof fetch==='function'){
+    try{
+      const r=await fetch('/api/locks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const d=await r.json();
+      if(typeof d.now==='number')CLOCK_OFFSET=d.now-Date.now();
+      if(Array.isArray(d.locks))saveLocalLocks(d.locks);
+      if(!r.ok||!d.ok)return{ok:false,error:d.error||'Slot sedang dikunci pelanggan lain.',conflict:d.conflict};
+      return{ok:true,lock:d.lock};
+    }catch(e){}
+  }
+  /* Sandaran localStorage jika luar talian */
+  const now=lockNow(),cur=locks();
+  const sM=toMin(start),eM=toMin(end);
+  const conflict=cur.find(l=>l.holderId!==me&&l.id!==prevLockId&&l.date===date&&l.staffId===targetId&&(sM<toMin(l.end)+Math.max(buf,l.buffer||0))&&(toMin(l.start)-Math.max(buf,l.buffer||0)<eM));
+  if(conflict)return{ok:false,error:'Slot ini sedang dikunci sementara oleh pelanggan lain.',conflict};
+  const next=cur.filter(l=>l.holderId!==me&&l.id!==prevLockId);
+  const lock={id:prevLockId||('LK'+now.toString(36)+Math.random().toString(36).slice(2,6)),holderId:me,date,staffId:targetId,start,end,buffer:buf,serviceId:payload.serviceId,serviceName:payload.serviceName,label:payload.label,createdAt:now,expiresAt:now+LOCK_TTL_MS};
+  next.push(lock);saveLocalLocks(next);
+  return{ok:true,lock};
+}
+async function releaseLock(lockId,force){
+  if(!lockId)return;
+  const me=holderId();
+  const next=locks().filter(l=>l.id!==lockId||(!force&&l.holderId!==me));
+  saveLocalLocks(next);
+  if(typeof fetch==='function'){
+    try{
+      const q=force?'':`?holderId=${encodeURIComponent(me)}`;
+      const r=await fetch(`/api/locks/${encodeURIComponent(lockId)}${q}`,{method:'DELETE'});
+      if(r.ok){const d=await r.json();if(Array.isArray(d.locks))saveLocalLocks(d.locks)}
+    }catch(e){}
+  }
+}
+
 /* ================= slot engine ================= */
 const DAY=864e5,pad=n=>String(n).padStart(2,'0');
 const toMin=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
@@ -80,58 +166,66 @@ function hoursFor(date,p){
   if(p&&p.off.includes(dow))return null;
   const h=SET.hours[dow];return h?[toMin(h[0]),toMin(h[1])]:null;
 }
-/* Sela wajib (buffer) disimpan sebelum & selepas setiap tempahan aktif supaya sentiasa ada jarak 15 minit antara sesi */
-function busy(date,sid,ign){
+/* Sela wajib (buffer) disimpan sebelum & selepas setiap tempahan aktif & kunci 10 minit supaya tiada pertindihan */
+function busy(date,sid,ign,ignLockId){
   const buf=Math.max(0,Number(SET.buffer)||0);
   const a=bookings().filter(b=>b.date===date&&b.staffId===sid&&ACTIVE(b)&&b.id!==ign).map(b=>[toMin(b.start),toMin(b.end),buf,'bk']);
+  const lk=otherLocks(ignLockId,false).filter(l=>l.date===date&&l.staffId===sid).map(l=>[toMin(l.start),toMin(l.end),Math.max(buf,Number(l.buffer)||0),'lk']);
   const k=get(KEYS.blocks,[]).filter(x=>x.date===date&&(x.staffId===sid||x.staffId==='all')).map(x=>[toMin(x.start),toMin(x.end),0,'blk']);
-  return a.concat(k);
+  return a.concat(lk,k);
 }
-function freeFor(date,p,t,dur,ign){
+function freeFor(date,p,t,dur,ign,ignLockId){
   const h=hoursFor(date,p);if(!h||t<h[0]||t+dur>h[1])return false;
-  return !busy(date,p.id,ign).some(([s,e,buf])=>{
+  return !busy(date,p.id,ign,ignLockId).some(([s,e,buf])=>{
     const blkStart=s-buf;
     const blkEnd=e+buf;
     return t<blkEnd&&blkStart<t+dur;
   });
 }
-function slots(date,id,ex,sid,ign){
+function slots(date,id,ex,sid,ign,ignLockId){
   const dur=duration(id,ex),shop=hoursFor(date,null);if(!dur||!shop)return[];
   const pool=sid==='any'?eligible(id):eligible(id).filter(p=>p.id===sid);
   const now=new Date(),min=date===ymd(now)?now.getHours()*60+now.getMinutes()+SET.leadMin:0,out=[];
-  for(let t=shop[0];t+dur<=shop[1];t+=SET.slotStep){if(t>=min&&pool.some(p=>freeFor(date,p,t,dur,ign)))out.push(toHHMM(t))}
+  for(let t=shop[0];t+dur<=shop[1];t+=SET.slotStep){if(t>=min&&pool.some(p=>freeFor(date,p,t,dur,ign,ignLockId)))out.push(toHHMM(t))}
   return out;
 }
-/* Semua slot pada tarikh itu dengan status: free | booked (ditempah) | rest (sela 15m/rehat) | tight (tak cukup masa + sela). */
-function slotGrid(date,id,ex,sid,ign){
+/* Semua slot pada tarikh itu dengan status: free | booked (ditempah) | locked (dikunci sementara 10m) | gap (sela 15m) | rest (rehat) | tight (tak muat). */
+function slotGrid(date,id,ex,sid,ign,ignLockId){
   const dur=duration(id,ex),shop=hoursFor(date,null);if(!dur||!shop)return[];
   const pool=sid==='any'?eligible(id):eligible(id).filter(p=>p.id===sid);if(!pool.length)return[];
   const buf=Math.max(0,Number(SET.buffer)||0);
   const now=new Date(),min=date===ymd(now)?now.getHours()*60+now.getMinutes()+SET.leadMin:0,out=[];
   const blk=get(KEYS.blocks,[]).filter(k=>k.date===date),bk=bookings().filter(x=>x.date===date&&ACTIVE(x)&&x.id!==ign);
+  const lkAll=otherLocks(ignLockId,false).filter(l=>l.date===date);
   for(let t=shop[0];t+dur<=shop[1];t+=SET.slotStep){
     if(t<min)continue;
-    const free=pool.filter(p=>freeFor(date,p,t,dur,ign));
-    let state='free';
+    const free=pool.filter(p=>freeFor(date,p,t,dur,ign,ignLockId));
+    let state='free',lockExp=0;
     if(!free.length){
       const working=pool.filter(p=>hoursFor(date,p));
       const inBooking=p=>bk.some(x=>x.staffId===p.id&&toMin(x.start)<=t&&t<toMin(x.end));
-      const inGap=p=>buf>0&&bk.some(x=>x.staffId===p.id&&toMin(x.end)<=t&&t<toMin(x.end)+buf);
+      const locksAt=p=>lkAll.filter(x=>x.staffId===p.id&&toMin(x.start)<=t&&t<toMin(x.end));
+      const inLock=p=>locksAt(p).length>0;
+      const inGap=p=>buf>0&&(bk.some(x=>x.staffId===p.id&&toMin(x.end)<=t&&t<toMin(x.end)+buf)||lkAll.some(x=>x.staffId===p.id&&toMin(x.end)<=t&&t<toMin(x.end)+Math.max(buf,Number(x.buffer)||0)));
       const inBlock=p=>blk.some(k=>(k.staffId===p.id||k.staffId==='all')&&toMin(k.start)<=t&&t<toMin(k.end));
       if(!working.length)state='booked';
-      else if(working.every(p=>inBooking(p)||inGap(p)||inBlock(p))){
+      else if(working.every(p=>inBooking(p)||inLock(p)||inGap(p)||inBlock(p))){
         if(working.some(inBooking))state='booked';
-        else state=working.some(inGap)?'gap':'rest';
+        else if(working.some(inLock)){
+          state='locked';
+          const exps=working.flatMap(locksAt).map(x=>x.expiresAt);
+          if(exps.length)lockExp=Math.min(...exps);
+        }else state=working.some(inGap)?'gap':'rest';
       }else{
         state='tight';
       }
     }
-    out.push({t:toHHMM(t),state,free:free.length,of:pool.length});
+    out.push({t:toHHMM(t),state,free:free.length,of:pool.length,lockExp});
   }
   return out;
 }
-function assign(date,id,ex,start,ign){
-  const dur=duration(id,ex),t=toMin(start),free=eligible(id).filter(p=>freeFor(date,p,t,dur,ign));
+function assign(date,id,ex,start,ign,ignLockId){
+  const dur=duration(id,ex),t=toMin(start),free=eligible(id).filter(p=>freeFor(date,p,t,dur,ign,ignLockId));
   if(!free.length)return null;
   const load=pid=>bookings().filter(b=>b.date===date&&b.staffId===pid&&ACTIVE(b)).length;
   return free.sort((a,b)=>load(a.id)-load(b.id))[0].id;
@@ -363,5 +457,5 @@ function downloadReceiptPNG(b){
   document.body.appendChild(a);a.click();a.remove();
 }
 
-return {KEYS,get,put,del,bookings,saveBookings,saveServices,resetServices,reloadServices,saveStaff,resetStaff,reloadStaff,member,DAY,pad,toMin,toHHMM,ymd,parseYMD,svc,stf,ACTIVE,duration,priceOf,eligible,hoursFor,busy,freeFor,slots,slotGrid,assign,days,HARI,BULAN,fmtTime,fmtDay,period,startDT,endDT,tierOf,genCode,seedDemo,award,makeQR,parseQR,findBookingByQR,ensureReceipt,receiptHTML,receiptText,downloadReceiptPNG};
+return {KEYS,LOCK_TTL_MS,get,put,del,bookings,saveBookings,saveServices,resetServices,reloadServices,saveStaff,resetStaff,reloadStaff,holderId,locks,syncLocksFromServer,acquireLock,releaseLock,fmtLockLeft,lockNow,member,DAY,pad,toMin,toHHMM,ymd,parseYMD,svc,stf,ACTIVE,duration,priceOf,eligible,hoursFor,busy,freeFor,slots,slotGrid,assign,days,HARI,BULAN,fmtTime,fmtDay,period,startDT,endDT,tierOf,genCode,seedDemo,award,makeQR,parseQR,findBookingByQR,ensureReceipt,receiptHTML,receiptText,downloadReceiptPNG};
 })();

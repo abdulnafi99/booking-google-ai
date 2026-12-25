@@ -4,9 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Admin — Studio Raya Edition</title>
-<meta name="theme-color" content="#062c22">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-startup-image" href="/assets/aistudio/1d8f0ace-decd-4ef1-bb40-9e4c9d8e03cf_6ad35436.jpeg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GSP Studio">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -89,6 +95,9 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px}
 .tl-card.done{opacity:.7}
 .tl-block{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,#f3f4f6 0 6px,#e5e7eb 6px 12px);font-size:12px;color:var(--muted);display:grid;place-items:center}
 .tl-buf{position:absolute;left:5px;right:5px;border:1px dashed #d97706;border-top:0;border-radius:0 0 6px 6px;background:repeating-linear-gradient(135deg,#fffbeb 0 5px,#fde68a66 5px 10px);font-size:10px;font-weight:700;color:#92400e;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
+.tl-lock{position:absolute;left:5px;right:5px;border:2px dashed #ea580c;border-radius:8px;background:repeating-linear-gradient(135deg,#fff7ed 0 6px,#fed7aa66 6px 12px);text-align:left;padding:4px 8px;overflow:hidden;font-size:12px;line-height:1.25;color:#9a3412;z-index:1}
+.tl-lock b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-lock span{font-variant-numeric:tabular-nums;font-weight:600}
 .tl-off{position:absolute;inset:0;background:repeating-linear-gradient(45deg,#fafafa 0 8px,#f3f4f6 8px 16px);display:grid;place-items:center;color:var(--muted);font-weight:700}
 .tl-now{position:absolute;left:0;right:0;height:2px;background:#dc2626;z-index:2;pointer-events:none}
 .tl-now::before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#dc2626}
@@ -204,7 +213,7 @@ label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px}
 <script src="services.js"></script>
 <script>
 {
-const B=window.BK,{KEYS,get,put,del,bookings,saveBookings,saveServices,resetServices,reloadServices,saveStaff,resetStaff,reloadStaff,member,DAY,toMin,toHHMM,ymd,parseYMD,svc,stf,ACTIVE,duration,priceOf,eligible,hoursFor,freeFor,assign,HARI,BULAN,fmtTime,fmtDay,startDT,genCode,seedDemo,award,findBookingByQR,ensureReceipt,receiptHTML,receiptText,downloadReceiptPNG}=B;
+const B=window.BK,{KEYS,get,put,del,bookings,saveBookings,saveServices,resetServices,reloadServices,saveStaff,resetStaff,reloadStaff,locks,syncLocksFromServer,releaseLock,fmtLockLeft,member,DAY,toMin,toHHMM,ymd,parseYMD,svc,stf,ACTIVE,duration,priceOf,eligible,hoursFor,freeFor,assign,HARI,BULAN,fmtTime,fmtDay,startDT,genCode,seedDemo,award,findBookingByQR,ensureReceipt,receiptHTML,receiptText,downloadReceiptPNG}=B;
 const SV=window.SHOP_SERVICES,STAFF=window.SHOP_STAFF,SET=window.SHOP_SETTINGS;
 const PIN='1234';
 const STAT={pending:['Menunggu','#D97706'],confirmed:['Disahkan','#2563EB'],arrived:['Hadir','#7C3AED'],done:['Selesai','#16A34A'],cancelled:['Batal','#6B7280'],noshow:['Tidak hadir','#DC2626']};
@@ -270,24 +279,27 @@ today(){
   if(!shop)return head+`<div class="card empty">Kedai tutup pada hari ini.</div>`;
   const PX=window.innerWidth<700?1.2:1.5,open=shop[0],close=shop[1],H=(close-open)*PX;
   const list=bookings().filter(b=>b.date===d&&b.status!=='cancelled');
+  const dayLocks=locks().filter(l=>l.date===d);
   const blocks=get(KEYS.blocks,[]).filter(k=>k.date===d);
   const buf=Math.max(0,Number(SET.buffer)||0);
   const hrs=[];for(let t=Math.ceil(open/60)*60;t<=close;t+=60)hrs.push(t);
   const lines=hrs.map(t=>`<div class="tl-line" style="top:${(t-open)*PX}px"></div>`).join('');
   const n=new Date(),nm=n.getHours()*60+n.getMinutes(),showNow=d===today()&&nm>=open&&nm<=close;
-  const cols=STAFF.filter(p=>p.active!==false||list.some(b=>b.staffId===p.id)).map(p=>{
-    const off=(p.off||[]).includes(dow),mine=list.filter(b=>b.staffId===p.id);
-    return `<div class="tl-col"><div class="tl-head">${av(p)}<span>${esc(p.name)}<br><small>${off?'Tutup':mine.length+' sesi'}</small></span></div>
+  const cols=STAFF.filter(p=>p.active!==false||list.some(b=>b.staffId===p.id)||dayLocks.some(l=>l.staffId===p.id)).map(p=>{
+    const off=(p.off||[]).includes(dow),mine=list.filter(b=>b.staffId===p.id),myLocks=dayLocks.filter(l=>l.staffId===p.id);
+    return `<div class="tl-col"><div class="tl-head">${av(p)}<span>${esc(p.name)}<br><small>${off?'Tutup':mine.length+' sesi'+(myLocks.length?' · '+myLocks.length+' kunci':'')}</small></span></div>
       <div class="tl-body" style="height:${H}px">${lines}
       ${off?'<div class="tl-off">Tutup</div>':''}
       ${blocks.filter(k=>k.staffId===p.id||k.staffId==='all').map(k=>`<div class="tl-block" style="top:${(toMin(k.start)-open)*PX}px;height:${(toMin(k.end)-toMin(k.start))*PX}px">${esc(k.label||'Disekat')}</div>`).join('')}
+      ${myLocks.map(l=>{const top=(toMin(l.start)-open)*PX,endM=toMin(l.end),h=Math.max(30,(endM-toMin(l.start))*PX-2);
+        return `<button class="tl-lock" data-a="lkDet" data-id="${esc(l.id)}" style="top:${top}px;height:${h}px"><b>Dikunci · ${fmtLockLeft(l.expiresAt)}</b>${h>=42?`<span>${fmtTime(l.start)} · ${esc(l.serviceName||'Tempahan')}</span>`:''}</button>`}).join('')}
       ${mine.map(b=>{const top=(toMin(b.start)-open)*PX,endM=toMin(b.end),h=Math.max(30,(endM-toMin(b.start))*PX-2);
         const bufEl=buf>0&&b.status!=='noshow'&&endM<close?`<div class="tl-buf" style="top:${(endM-open)*PX}px;height:${Math.min(buf,close-endM)*PX}px">Sela ${buf}m</div>`:'';
         return `<button class="tl-card ${b.status==='done'?'done':''}" data-a="bk" data-id="${b.id}" style="top:${top}px;height:${h}px;--c:${STAT[b.status][1]}">${h<44?`<b>${esc(b.name)} · ${fmtTime(b.start)}</b>`:`<b>${esc(b.name)}</b><span>${fmtTime(b.start)} · ${esc(svc(b.serviceId)?.name||b.serviceName||b.serviceId)}</span>`}</button>${bufEl}`}).join('')}
       ${showNow?`<div class="tl-now" style="top:${(nm-open)*PX}px"></div>`:''}</div></div>`}).join('');
   return head+`<div class="tl"><div class="tl-hours"><div class="tl-head" style="padding:0"></div><div class="tl-body" style="height:${H}px">${hrs.map(t=>`<div style="top:${(t-open)*PX}px">${fmtTime(toHHMM(t)).replace(':00','')}</div>`).join('')}</div></div>
     <div class="tl-scroll"><div class="tl-cols">${cols}</div></div></div>
-    <div class="legend">${Object.keys(STAT).filter(k=>k!=='cancelled').map(k=>`<span style="--c:${STAT[k][1]}"><i></i>${STAT[k][0]}</span>`).join('')}${buf?`<span><i style="background:#fde68a;border:1px dashed #d97706"></i>Sela ${buf}m</span>`:''}<span>Ketik kad untuk tukar status</span></div>`;
+    <div class="legend">${Object.keys(STAT).filter(k=>k!=='cancelled').map(k=>`<span style="--c:${STAT[k][1]}"><i></i>${STAT[k][0]}</span>`).join('')}<span><i style="background:#fed7aa;border:1px dashed #ea580c"></i>Dikunci (10m)</span>${buf?`<span><i style="background:#fde68a;border:1px dashed #d97706"></i>Sela ${buf}m</span>`:''}<span>Ketik kad untuk urus</span></div>`;
 },
 bookings(){
   const t=today(),all=bookings();
@@ -592,6 +604,16 @@ resetStf(){
   <p>Semua perubahan, set baharu dan susunan akan diganti dengan 3 set asal Studio Raya Edition (Set Klasik, Set Moden, Set Kampung).</p>
   <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" data-a="close">Batal</button><button class="btn red" style="flex:1" data-a="doResetStf">Ya, pulihkan</button></div>`;
 },
+lockDetail(){
+  const l=locks().find(x=>x.id===S.sheet.id);
+  if(!l)return `<div class="row"><b style="font-size:20px;flex:1">Kunci tamat</b><button class="icb" data-a="close" aria-label="Tutup">${ic('x')}</button></div><div class="ver-box ver-ok">Kunci slot ini sudah tamat atau dilepaskan.</div><button class="btn full" data-a="close">Tutup</button>`;
+  const p=stf(l.staffId);
+  return `<div class="row"><b style="font-size:20px;flex:1">Slot Dikunci Sementara</b><button class="icb" data-a="close" aria-label="Tutup">${ic('x')}</button></div>
+  <div class="ver-box ver-warn">Pelanggan sedang melengkapkan tempahan. Slot akan bebas automatik dalam <b>${fmtLockLeft(l.expiresAt)}</b>.</div>
+  <div class="kv"><span>Pakej</span><b>${esc(l.serviceName||l.serviceId||'-')}</b><span>Set Studio</span><b>${esc(p?p.name:l.staffId)}</b>
+  <span>Tarikh</span><b>${fmtDay(l.date)}</b><span>Masa</span><b>${fmtTime(l.start)} – ${fmtTime(l.end)}</b><span>Sela</span><b>${l.buffer||SET.buffer} minit</b></div>
+  <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" data-a="close">Tutup</button><button class="btn red" style="flex:1" data-a="relLk" data-id="${esc(l.id)}">Lepaskan Kunci</button></div>`;
+},
 walkin(){
   const w=S.wk,activeSV=SV.filter(x=>x.active!==false);
   if(!activeSV.some(x=>x.id===w.serviceId)&&activeSV[0])w.serviceId=activeSV[0].id;
@@ -665,6 +687,8 @@ document.addEventListener('click',e=>{
     case'day':S.day=id==='0'?today():addDays(S.day,+id);render();break;
     case'filt':S.filt=id;render();break;
     case'bk':openSheet('bk',{id});break;
+    case'lkDet':openSheet('lockDetail',{id});break;
+    case'relLk':releaseLock(id,true).then(()=>{closeSheet();render();toast('Kunci slot dilepaskan')});break;
     case'scan':openSheet('scan');break;
     case'checkIn':setStatus(id,'arrived');break;
     case'doneRcp':{const all=bookings(),b=all.find(x=>x.id===id);if(!b)break;b.status='done';if(b.pay==='duitnow')b.payStatus='verified';ensureReceipt(b);award(b);saveBookings(all);render();openSheet('receipt',{id});toast('Sesi selesai — resit dijana');break}
@@ -766,8 +790,10 @@ window.addEventListener('storage',e=>{if(!e.key||!e.key.startsWith('raya-'))retu
 window.addEventListener('resize',()=>{if(AUTH&&S.tab==='today'){clearTimeout(window._rz);window._rz=setTimeout(render,200)}});
 
 seedDemo(false);
+syncLocksFromServer();
 render();
 setInterval(()=>{if(AUTH&&S.tab==='today'&&!S.sheet)render()},60000);
+setInterval(()=>{if(AUTH)syncLocksFromServer().then(()=>{if(S.tab==='today'&&!S.sheet)render();if(S.sheet?.type==='lockDetail')renderSheet()})},5000);
 }
 </script>
 </body>
